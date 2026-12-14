@@ -1,4 +1,52 @@
-# <center>NUDT-CSC2025-COMPILER</center>
+# AI 编译大作业 · SysY 编译器
+
+本仓库以 [NUDT-CSC2025-Compiler](https://gitee.com/li-renzhe/csc2025) 的 `7a550593` 为起点。编译器用 Rust 实现，将 SysY 程序编译为 ARMv8 汇编。**Cargo 项目位于 [sysycompiler](sysycompiler/)，不在仓库根目录。**
+
+## 开发导航
+
+| 想了解什么 | 从这里开始 |
+| --- | --- |
+| 命令行参数和编译流程 | [程序入口](sysycompiler/src/main.rs) · [构建配置](sysycompiler/Cargo.toml) |
+| SysY 解析与中间表示 | [语法规则](sysycompiler/src/frontend/lalrpop/sysy.lalrpop) · [前端](sysycompiler/src/frontend/) · [IR](sysycompiler/src/frontend/ir/) |
+| 优化与代码生成 | [分析与优化](sysycompiler/src/passes/) · [后端](sysycompiler/src/backend/) |
+| 测试与调试 | [测试用例](sysycompiler/testcase/) · [单例脚本](sysycompiler/testbench/run.py) · [批量测试](sysycompiler/testbench/test.py) |
+| 原项目资料 | [学习记录](LEARNING.md) · [参考资源](RESOURCES.md) · [官方文档](official_docs/) · [培训资料](培训资料/) · [许可](LICENSE) |
+
+## 获取源码
+
+建议在 Linux 或 WSL 的 Linux 文件系统（例如 `~/src`）中操作。上游有一个文件名含冒号，Windows 原生 Git 可能无法完整检出。跳过 LFS 不会解决这个路径问题。
+
+网络较慢时，先安装 Git LFS，再用以下 Bash 命令跳过三个大型性能测试输入。构建编译器和运行下方示例无需下载它们。
+
+```bash
+GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/NUDTxiongshu/AI_compile_homework.git
+cd AI_compile_homework
+```
+
+需要性能测试时，在仓库根目录按需执行。例如，只下载一个输入：
+
+```bash
+git lfs pull --include="sysycompiler/testcase/performance/03_sort2.in"
+```
+
+运行完整性能测试前，执行 `git lfs pull` 补齐当前版本的全部 LFS 输入。具体路径见 [.gitattributes](.gitattributes)。
+
+## 构建并生成汇编
+
+安装支持 Rust 2024 edition 的工具链后，从仓库根目录执行：
+
+```bash
+cd sysycompiler
+cargo build --release --locked
+./target/release/compiler -S -o target/00_main.s testcase/functional/00_main.sy
+```
+
+生成的汇编位于 `sysycompiler/target/00_main.s`。这一步只生成汇编，不执行目标程序。交叉编译、QEMU 和批量测试的配置见下方原项目运行说明。
+
+---
+
+## NUDT-CSC2025-COMPILER 原项目说明
+
 ## 一、项目说明
 - 项目名称：NUDT-CSC2025-Compiler
 - 项目简介：本项目是2025年编译系统实现赛代码，实现了一个面向Sysy的简单编译器，项目基于Rust实现，后端支持ARMV8架构
@@ -259,6 +307,5 @@
     text-justify: inter-ideograph;
   }
 </style>
-
 
 

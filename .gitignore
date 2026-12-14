@@ -1,0 +1,15 @@
+# Local Cargo and test runner output
+/sysycompiler/target/
+/sysycompiler/testbench/output/
+/sysycompiler/testbench/__pycache__/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+*:Zone.Identifier
+
+# Personal coursework kept outside the project
+/1.题目要求/
+/PROJECT_PLAN_三人串行版.md
+/综合实验-2026-169.pdf

@@ -1,0 +1,25 @@
+int size = 100; // 全局变量，防止常量传播
+
+int main() {
+    int arr[100];
+    int i = 0;
+    int sum = 0;
+    
+    // 初始化数组
+    while (i < size) {
+        arr[i] = i;
+        i = i + 1;
+    }
+    
+    i = 0; // 重置i
+    int factor = getint(); // 运行时输入
+    
+    while (i < size) {
+        // 不变量：size * factor
+        sum = sum + arr[i] * (size * factor);
+        i = i + 1;
+    }
+    
+    putint(sum);
+    return 0;
+}

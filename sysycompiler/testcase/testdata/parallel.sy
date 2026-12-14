@@ -1,0 +1,46 @@
+// 测试1: 基本并行循环 - 数组元素加倍
+void *test_basic_worker(void *args) {
+    ParallelVarList *list = (ParallelVarList *)args;
+    int start = parallel_var_list_get_start_index(list);
+    int end = parallel_var_list_get_end_index(list);
+    int *array = parallel_var_list_get_ptr(list, 0);
+    
+    for (int i = start; i < end; i++) {
+        array[i] *= 2;
+    }
+    return NULL;
+}
+
+// 串行参考函数
+void serial_array_double(int *array, int size) {
+    for (int i = 0; i < size; i++) {
+        array[i] *= 2;
+    }
+}
+
+// 性能测试
+void performance_test() {
+    const int SIZE = 10000000;
+    int *array = malloc(SIZE * sizeof(int));
+    for (int i = 0; i < SIZE; i++) {
+        array[i] = i;
+    }
+    
+    // 并行执行
+    ParallelVarList *args = parallel_var_list_create(1);
+    parallel_var_list_add_ptr(args, array);
+    parallel_for(0, SIZE, test_basic_worker, args);
+
+    // 重置数组
+    for (int i = 0; i < SIZE; i++) {
+        array[i] = i;
+    }
+    
+    // 串行执行
+    serial_array_double(array, SIZE);
+}
+
+int main() { 
+    performance_test();
+    return 0;
+}

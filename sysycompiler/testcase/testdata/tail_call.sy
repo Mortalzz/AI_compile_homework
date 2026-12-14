@@ -1,0 +1,13 @@
+int f( int a[], int b[]){
+    if( a[0] == 0 ){
+        return 0;
+    }else{
+        return f(b, a);
+    }
+}
+
+int main() {
+    int a[6] = {5,4,3,2,1,0};
+    int b[6] = {0,1,2,3,4,5};
+    return f(a,b);
+}

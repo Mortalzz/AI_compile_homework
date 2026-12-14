@@ -1,0 +1,14 @@
+int factorial(int n, int acc) {
+    if (n <= 1) {
+        return acc;
+    } else {
+        return factorial(n - 1, acc * n);  // 尾递归调用
+    }
+}
+
+int main() {
+    int n = 5;
+    int result = factorial(n, 1);
+    // 应输出 120
+    return result;
+}

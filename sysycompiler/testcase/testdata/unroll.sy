@@ -1,0 +1,9 @@
+int main() {
+    int a[100000];
+    int i = 0;
+    while ( i < 100000){
+        a[i] = i;
+        i = i + 1;
+    }
+    return a[10];
+}

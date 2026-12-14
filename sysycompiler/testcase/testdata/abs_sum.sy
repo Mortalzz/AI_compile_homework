@@ -1,0 +1,16 @@
+int abs_sum(int n, int acc) {
+    if (n == 0) {
+        return acc;
+    } else if (n > 0) {
+        return abs_sum(n - 1, acc + n);  // 正数分支尾递归
+    } else {
+        return abs_sum(n + 1, acc - n);  // 负数分支尾递归
+    }
+}
+
+int main() {
+    int n = -5;
+    int result = abs_sum(n, 0);
+    // 应输出 15 (1+2+3+4+5)
+    return result;
+}

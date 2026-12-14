@@ -1,0 +1,26 @@
+int hybrid(int n, int acc) {
+    while (n > 0) {
+        if (n % 2 == 0) {
+            // 尾递归路径
+            return hybrid(n / 2, acc + 1);
+        } else {
+            // 循环路径
+            acc = acc * n;
+            n = n - 1;
+        }
+    }
+    return acc;
+}
+
+int main() {
+    int n = 7;
+    int result = hybrid(n, 1);
+    // 计算过程：
+    // 7: acc=1*7=7, n=6
+    // 6: 递归调用 hybrid(3, 8)
+    // 3: acc=8*3=24, n=2
+    // 2: 递归调用 hybrid(1, 25)
+    // 1: acc=25*1=25, n=0
+    // 应输出 25
+    return result;
+}

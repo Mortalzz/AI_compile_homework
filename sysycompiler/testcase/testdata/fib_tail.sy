@@ -1,0 +1,20 @@
+int fib_tail(int n, int a, int b) {
+    if (n == 0) {
+        return a;
+    } else if (n == 1) {
+        return b;
+    } else {
+        return fib_tail(n - 1, b, a + b);  // 尾递归调用
+    }
+}
+
+int fibonacci(int n) {
+    return fib_tail(n, 0, 1);
+}
+
+int main() {
+    int n = 10;
+    int result = fibonacci(n);
+    // 应输出 55
+    return result;
+}

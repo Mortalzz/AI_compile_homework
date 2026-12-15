@@ -330,3 +330,20 @@
 - 19:03:09 【复核】git diff --cached --check 退出 0，耗时 0.005s
 - 19:03:09 【发布】核查暂存白名单、差异空白、敏感路径与远端基线通过。git commit 后仅推送 git push origin HEAD:refs/heads/a/tensor-v1，使用 git ls-remote 对照。
 - 19:03:15 【发布】git push origin HEAD:refs/heads/a/tensor-v1 与 git ls-remote 对照成功，提交 51fa6f564549c12bc40a09f4bc1afaa2bfd054c3；提交、推送与复核共 6.460s。
+- 20:26:41 【矩阵转换与校验】仓库根目录执行 `make -C datasets/caltech101 test`，入口 scripts/matrix.py。输入 manifests/source_images.csv 和 manifests/matrices.csv、matrices/；结果追加本日志。 累计 0.007 秒。
+- 20:26:48 【矩阵转换与校验】离线校验通过：500 个独立矩阵，共 579305488 字节；路径、摘要、形状、类型、数值范围及灰度通道一致。 累计 6.807 秒。
+- 20:30:33 【S/T test.test_asm】{"suite": "functional", "O1": false, "elapsed_ns": 136121840421, "passed": true, "results": ["···Passed: 140/140", "···Failed: 0"]}
+- 20:31:09 【S/T test.test_asm】{"suite": "hidden_functional", "O1": false, "elapsed_ns": 36479551935, "passed": true, "results": ["···Passed: 40/40", "···Failed: 0"]}
+- 20:33:04 【S/T test.test_asm】{"suite": "functional", "O1": true, "elapsed_ns": 114301752049, "passed": true, "results": ["···Passed: 140/140", "···Failed: 0"]}
+- 20:33:39 【S/T test.test_asm】{"suite": "hidden_functional", "O1": true, "elapsed_ns": 35470617334, "passed": true, "results": ["···Passed: 40/40", "···Failed: 0"]}
+- 20:55:01 【Stage B bench start】{"out": "target/stage_b/bench_v2", "warmup": 3, "repeat": 10, "cases": 10}
+- 20:56:00 【Stage B bench complete】{"out": "target/stage_b/bench_v2", "cases": 10, "raw_samples": 676, "elapsed_s": 58.71}
+- 21:03:54 【Stage B bench start】{"out": "target/stage_b/bench_v2_final", "warmup": 3, "repeat": 10, "cases": 10}
+- 21:05:01 【Stage B bench complete】{"out": "target/stage_b/bench_v2_final", "cases": 10, "raw_samples": 676, "elapsed_s": 66.84}
+- 21:09:05 【Stage B bench start】{"out": "target/stage_b/bench_v2_final", "warmup": 3, "repeat": 10, "cases": 10}
+- 21:10:12 【Stage B bench complete】{"out": "target/stage_b/bench_v2_final", "cases": 10, "raw_samples": 676, "elapsed_s": 67.98}
+- 21:15:45 【S/T test.test_asm】{"suite": "functional", "O1": false, "elapsed_ns": 117649412223, "passed": true, "results": ["···Passed: 140/140", "···Failed: 0"]}
+- 21:16:22 【S/T test.test_asm】{"suite": "hidden_functional", "O1": false, "elapsed_ns": 36973407846, "passed": true, "results": ["···Passed: 40/40", "···Failed: 0"]}
+- 21:18:18 【S/T test.test_asm】{"suite": "functional", "O1": true, "elapsed_ns": 116107124964, "passed": true, "results": ["···Passed: 140/140", "···Failed: 0"]}
+- 21:18:54 【S/T test.test_asm】{"suite": "hidden_functional", "O1": true, "elapsed_ns": 35487705617, "passed": true, "results": ["···Passed: 40/40", "···Failed: 0"]}
+- 21:23:51 【Stage B V2.0 冻结】分支 b/optimize-v2 代码提交 96f6e4a 完成全部验证：Rust 单测 25/25、Stage B 全矩阵端到端 260/260 (worst max_abs=0.0)、原语义集 24/24、原 SysY 回归 360/360、正式 3+10 轮交错计时 10 组 676 样本全部 max_abs=0.0、Caltech-101 抽检 9/9 通过；归档 testbench/stage_b/v2_results/ 并交付 HANDOFF_V2.md 与 REPORT_CH2_TECH_DETAILS.md。

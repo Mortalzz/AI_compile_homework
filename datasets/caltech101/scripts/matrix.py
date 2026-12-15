@@ -6,9 +6,11 @@ from PIL import Image
 root=Path(__file__).resolve().parents[1]
 manifest=root/"manifests/matrices.csv"
 start=time.monotonic()
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from operations import record
+
 def log(msg):
-    stamp=datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
-    with (root/"logs/convert.md").open("a") as f: print(stamp,msg,"累计 %.3f 秒。\n"%(time.monotonic()-start),file=f)
+    record('矩阵转换与校验', f'{msg} 累计 {time.monotonic()-start:.3f} 秒。')
     print(msg,flush=True)
 def sha(b): return hashlib.sha256(b).hexdigest()
 def require(condition,label):

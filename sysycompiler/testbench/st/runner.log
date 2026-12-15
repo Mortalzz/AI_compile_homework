@@ -1,7 +1,0 @@
-2026-12-15T18:11:02+08:00 环境核对 git status -sb、cat testbench/st/PROTOCOL.md Makefile；a/tensor-v1，未有 Makefile，返回1；18:11:10–18:11:52 检查 src/main.rs、tensor_lower.rs、testbench/test.py，rg 缺失改 grep，确认双路共享 getfarray/putfarray。
-2026-12-15T18:14:31+08:00 make test-compare ARGS="--out target/st/smoke --cases gram-0001,sobel-0001,gauss5x5-0001" 工具超时60秒，未产生样本。
-2026-12-15T18:14:50+08:00 校准 OPENBLAS_NUM_THREADS=1 python3 -B testbench/st/runner.py compare --out target/st/smoke --cases gram-0001,sobel-0001,gauss5x5-0001,cifar10-test，初版默认双档（现需 --mode both），单轮串行；18:15:16 结束约26秒；结束日志 time 重名，18:15:37 python3 -B testbench/st/runner.py report --out target/st/smoke 读断点16/16通过，修复字段。
-2026-12-15T18:15:53+08:00 python3 -B testbench/st/runner.py compare --out target/st/retry --cases sobel-0001 --timeout 0.000001 预期失败，去掉超时重试0.584秒4/4通过，断点复用0.011秒。
-2026-12-15T18:17:42+08:00 make full 预览1504例，未执行。python3 -B testbench/st/runner.py compare --cases sobel-0001,gauss5x5-0001 --out target/st/probe1 单档O1，0.8秒4/4通过，make progress 显示 completed。
-2026-12-15T18:18:07+08:00 重复 probe1 复用2/2，<0.1秒。python3 -B testbench/st/runner.py S --cases sobel-0001 --out target/st/probe2 --timeout 0.000001 预期0.2秒失败，make progress 显示 failed；18:18:08 去掉超时重试0.1秒通过。
-2026-12-15T18:18:08+08:00 导出 runner-calibration.csv。CLOCK_MONOTONIC 第二次读取结束至输出函数入口；wall 为 QEMU 子进程全程，差值含启动、I/O、退出等，编译链接单列。整轮 elapsed 包含输入、参考、编译链接、QEMU、校验及汇总，另计 cargo build。quick 每3图取首图及全部4项CIFAR，共505例；各类 O1 单样本 kernel_ns/MAC 乘清单对应 MAC 粗估 S 513秒、T 624秒，另加逐例约0.2–0.4秒开销，约10–14分钟/组，受机器负载影响，未做全量或正式多轮计时。

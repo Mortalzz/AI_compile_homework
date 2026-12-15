@@ -1,0 +1,331 @@
+# 操作日志
+
+北京时间（UTC+8）；同秒按来源文件名及原行序稳定保留。历史条目未注明耗时的均未测。历史命令反映当时环境。
+
+## 未注明具体时间的记录与说明
+
+- 【publication】公开记录（北京时间）
+- 【verify】原图对照、缓存清理与离线复测（北京时间）
+- 【quick-correct】北京时间 2026-12-15，Ubuntu-24.04，a/tensor-v1 a1cbdb1。非计时操作耗时按秒估计。
+- 【v11-analysis】北京时间 2026-12-15，Ubuntu-24.04，sysycompiler，时间采样精度秒，前期耗时按检查点间隔计。
+- 最初 pwd、git status -sb、git rev-parse HEAD 374247d：开发分支干净，基线一致；早期时间及耗时未保留。
+
+## 2026-12-15
+
+- 16:16:50 【inventory 001】北京时间｜建立工作区与追加日志 工作目录：WSL 正式仓库根目录（下同）。为防止误写其他分支，先用 `find /home -maxdepth 8 -path '*/a/tensor-v1'` 定位，再在仓库用 `git worktree list` 核对。16:16:31 至 16:16:36（约 5 秒）确认 a/tensor-v1，基点 da173c5。以下命令按 Bash 重放；不公布账户目录。 输入：空分区或已有目录。运行 `mkdir -p datasets/caltech101/{matrices,manifests,logs,reports,docs}`；用 `export RAW=$(mktemp -d /tmp/caltech101-XXXXXXXX)` 隔离下载。输出：上述五个分区、仓库外临时目录及本日志。创建成功，耗时 0.006 秒，无异常。
+- 16:16:50 【inventory 002】检查本机工具与容量（不足 1 秒）。重放：`df -B1 .`、`which git-lfs gh curl python3`、`python3 -m PIL`。可用 1020047212544 字节，已装 git-lfs、curl、python3；缺 gh 与系统 Pillow，故暂不判断账户余额，用标准库先清点。
+- 16:17:01 【inventory 003】确定来源。`curl -fsSL --max-time 15 https://data.caltech.edu/api/records/mzrjq-6wc02 -o "$RAW/record.json"` 返回成功（约 1 秒），元数据列明 CC BY 4.0、137414764 字节和 MD5 3138e1922a9193bfa496528edbbc45d0。
+- 16:17:10 【inventory 004】获取 caltech-101.zip：`curl -fsSL --max-time 38 https://data.caltech.edu/api/records/mzrjq-6wc02/files/caltech-101.zip/content -o "$RAW/caltech-101.zip"`。退出码 28，耗时 38.301 秒。失败，须重试。
+- 16:17:54 【inventory 007】首轮已收 7473460 字节，执行 `curl -fsSL --max-time 1200 --retry 2 -C - https://data.caltech.edu/api/records/mzrjq-6wc02/files/caltech-101.zip/content -o "$RAW/caltech-101.zip"`，从断点续传，最终结果另记。
+- 16:18:01 【inventory 005】获取 lfs.html：`curl -fsSL --max-time 12 https://docs.github.com/en/billing/concepts/product-billing/git-lfs -o "$RAW/lfs.html"`。退出码 0，耗时 0.972 秒。下载完成，待核对内容。
+- 16:18:02 【inventory 006】获取 license.html：`curl -fsSL --max-time 12 https://creativecommons.org/licenses/by/4.0/legalcode.en -o "$RAW/license.html"`。退出码 0，耗时 0.825 秒。下载完成，待核对内容。
+- 16:18:10 【inventory 008】执行 `git lfs version`、`git lfs ls-files -s`（不足 1 秒）：3.4.1，三条引用、两个不同对象约 262 MB。对照 record.json 的 rights 与 creators、license.html 第 2、3 节及 lfs.html 的 GitHub Free 行。
+- 16:18:31 【inventory 009】将来源、署名范例及上限整理至 `datasets/caltech101/docs/source.md`，用 `cat datasets/caltech101/docs/source.md` 复核。CC BY 4.0 要求保留署名并说明更改；免费存储和下载各 10 GiB，账户实际余量未知，暂停公开。整理耗时约 21.3 秒。
+- 16:18:58 【inventory 010】新增标准库清点脚本 `datasets/caltech101/scripts/inventory.py`，编译检查通过，重放 `python3 -m py_compile datasets/caltech101/scripts/inventory.py`。从来源说明写完计约 27.4 秒。
+- 16:21:05 【inventory 011】续传约 191 秒后 HTTP/2 退出 92。`curl -fsSL --range 137414636-137414763 --max-time 10 https://data.caltech.edu/api/records/mzrjq-6wc02/files/caltech-101.zip/content -o "$RAW/tail"`（约 2 秒）返回 128 字节，改用分段下载。
+- 16:21:20 【inventory 012】运行 `python3 datasets/caltech101/scripts/download.py`，从 19414152 字节处补齐官方 ZIP。8 路并发，HTTP/1.1，每段 2 MiB，最多四次。（累计 0.000 秒）
+- 16:22:35 【inventory 013】分段 42482824 第 1 次失败，退出码 28。（累计 75.169 秒）
+- 16:23:15 【inventory 014】分段 55065736 第 1 次失败，退出码 28。（累计 115.031 秒）
+- 16:23:35 【inventory 015】分段 61357192 第 1 次失败，退出码 28。（累计 135.577 秒）
+- 16:23:47 【inventory 016】分段 76037256 第 1 次失败，退出码 28。（累计 147.550 秒）
+- 16:23:57 【inventory 017】分段 88620168 第 1 次失败，退出码 28。（累计 156.746 秒）
+- 16:23:58 【inventory 018】分段 90717320 第 1 次失败，退出码 28。（累计 158.174 秒）
+- 16:23:58 【inventory 019】分段 92814472 第 1 次失败，退出码 28。（累计 158.275 秒）
+- 16:24:09 【inventory 020】分段 97008776 第 1 次失败，退出码 28。（累计 169.516 秒）
+- 16:25:25 【inventory 021】分段 128466056 第 1 次失败，退出码 28。（累计 245.587 秒）
+- 16:25:31 【inventory 022】$RAW/caltech-101.zip 已完整，官方 MD5 校验通过。（累计 250.944 秒）
+- 16:25:31 【inventory 023】在仓库根目录运行 `python3 datasets/caltech101/scripts/inventory.py`。输入 `$RAW/caltech-101.zip`。先检查官方长度、MD5，再扫描分类图像头、计算逐图 SHA-256；不解压到仓库。（累计 0.000 秒）
+- 16:25:31 【inventory 024】长度及 MD5 一致；ZIP SHA-256：331234750fc7f77520e50d9565e8b6907b03565e30320da1401130db08c61f91。（累计 0.297 秒）
+- 16:25:32 【inventory 025】分类包 caltech-101/101_ObjectCategories.tar.gz，SHA-256：af6ece2f339791ca20f855943d8b55dd60892c0a25105fcd631ee3d6430f9926。（累计 0.729 秒）
+- 16:25:32 【inventory 026】清点失败：ValueError。检查数据包、分类结构与写权限，修复后重跑同一命令。（累计 0.730 秒）
+- 16:25:51 【inventory 027】首次清点因 BACKGROUND_Google/tmp 未匹配命名规则中断。16:25:40 查明它是 5642 字节的 JFIF，保留该无扩展名图像并按 9144 张常规图加 1 张额外背景图复核；从首轮失败到修订 19.8 秒。重放下列清点命令。
+- 16:25:51 【inventory 028】在仓库根目录运行 `python3 datasets/caltech101/scripts/inventory.py`。输入 `$RAW/caltech-101.zip`。先检查官方长度、MD5，再扫描分类图像头、计算逐图 SHA-256；不解压到仓库。（累计 0.000 秒）
+- 16:25:52 【inventory 029】长度及 MD5 一致；ZIP SHA-256：331234750fc7f77520e50d9565e8b6907b03565e30320da1401130db08c61f91。（累计 0.362 秒）
+- 16:25:52 【inventory 030】分类包 caltech-101/101_ObjectCategories.tar.gz，SHA-256：af6ece2f339791ca20f855943d8b55dd60892c0a25105fcd631ee3d6430f9926。（累计 0.764 秒）
+- 16:25:53 【inventory 031】输出 datasets/caltech101/manifests/source_images.csv 与 source_classes.csv。101 个物体类 8677 张，背景 468 张，共 9145 张，路径唯一；单通道 411 张；跳过隐藏元数据 {}。RGB 每通道一字节净载荷 2138634825 字节（1.9918 GiB），未含格式头及文件系统开销。（累计 1.947 秒）
+- 16:25:53 【inventory 032】在 source_images.csv 中按 tmp 行末 SHA-256 复核，重放 `grep 0e4a0f92d8c41008625ecfb62c895b712be3cfcbbe8a3dde152f3efe6f1c8edc datasets/caltech101/manifests/source_images.csv`。命中 ['BACKGROUND_Google/tmp']，按路径完整保留；总耗时 2.061 秒。
+- 16:26:43 【convert 001】仓库根目录检查 `stat $RAW/caltech-101.zip`，不足一秒，原临时文件未找到。重新确认缓存并设置隔离环境。
+- 16:26:57 【convert 002】仓库根目录执行 `python3 -m venv /var/tmp/caltech101-env`，退出码 1 ，耗时 0.067 秒。
+- 16:26:57 【convert 003】仓库根目录执行 `curl -fsSL https://bootstrap.pypa.io/virtualenv.pyz -o /var/tmp/caltech101-venv.pyz`，退出码 0 ，耗时 82.596 秒。
+- 16:28:20 【convert 004】仓库根目录执行 `python3 /var/tmp/caltech101-venv.pyz /var/tmp/caltech101-env`，退出码 0 ，耗时 1.056 秒。
+- 16:28:21 【convert 005】仓库根目录执行 `/var/tmp/caltech101-env/bin/pip install numpy==2.2.6 Pillow==11.3.0`，退出码 0 ，耗时 61.336 秒。
+- 16:29:57 【convert 006】系统缺少 ensurepip，以上 virtualenv 替代方案成功。独立环境中 `source /var/tmp/caltech101-env/bin/activate`，`export RAW=$(mktemp -d /var/tmp/caltech101-XXXXXXXX)` 后重取，避免 /tmp 被释放。新增 Makefile、requirements.txt、scripts/matrix.py 及局部忽略规则，矩阵仅本地。
+- 16:29:57 【convert 007】仓库根目录执行 `make -C datasets/caltech101 prepare`，入口 scripts/matrix.py。输入 manifests/source_images.csv 和 仓库外 $RAW/caltech-101.zip；输出 matrices/ 和 manifests/matrices.csv。 累计 0.000 秒。
+- 16:29:57 【convert 014】仓库根目录执行 `make -C datasets/caltech101 prepare`，退出码 0 ，耗时 345.167 秒。
+- 16:29:57 【inventory 033】运行 `python3 datasets/caltech101/scripts/download.py`，从 0 字节处补齐官方 ZIP。8 路并发，HTTP/1.1，每段 2 MiB，最多四次。（累计 0.000 秒）
+- 16:31:07 【inventory 034】分段 6291456 第 1 次失败，退出码 28。（累计 70.067 秒）
+- 16:32:06 【inventory 035】分段 75497472 第 1 次失败，退出码 28。（累计 128.576 秒）
+- 16:33:37 【inventory 036】分段 119537664 第 1 次失败，退出码 28。（累计 219.557 秒）
+- 16:34:47 【inventory 037】分段 119537664 第 2 次失败，退出码 28。（累计 289.573 秒）
+- 16:35:16 【convert 008】官方包 SHA256 一致。按原宽高解码并复制灰度通道，行优先 H×3W FP32，保留 0–255。 累计 318.757 秒。
+- 16:35:16 【inventory 038】$RAW/caltech-101.zip 已完整，官方 MD5 校验通过。（累计 318.562 秒）
+- 16:35:24 【convert 009】已核对 2000 张；写入 2000 张。 累计 326.515 秒。
+- 16:35:28 【convert 010】已核对 4000 张；写入 4000 张。 累计 330.817 秒。
+- 16:35:33 【convert 011】已核对 6000 张；写入 6000 张。 累计 336.165 秒。
+- 16:35:39 【convert 012】已核对 8000 张；写入 8000 张。 累计 341.544 秒。
+- 16:35:42 【convert 013】已生成 manifests/matrices.csv，写入 9145，复用 0。 累计 344.950 秒。
+- 16:35:42 【convert 015】仓库根目录执行 `make -C datasets/caltech101 prepare`，入口 scripts/matrix.py。输入 manifests/source_images.csv 和 仓库外 $RAW/caltech-101.zip；输出 matrices/ 和 manifests/matrices.csv。 累计 0.000 秒。
+- 16:35:42 【convert 022】仓库根目录执行 `make -C datasets/caltech101 prepare`，退出码 0 ，耗时 30.784 秒。
+- 16:35:42 【inventory 039】运行 `python3 datasets/caltech101/scripts/download.py`，从 137414764 字节处补齐官方 ZIP。8 路并发，HTTP/1.1，每段 2 MiB，最多四次。（累计 0.000 秒）
+- 16:35:43 【convert 016】官方包 SHA256 一致。按原宽高解码并复制灰度通道，行优先 H×3W FP32，保留 0–255。 累计 0.416 秒。
+- 16:35:43 【inventory 040】$RAW/caltech-101.zip 已完整，官方 MD5 校验通过。（累计 0.230 秒）
+- 16:35:53 【convert 017】已核对 2000 张；写入 0 张。 累计 10.370 秒。
+- 16:35:58 【convert 018】已核对 4000 张；写入 0 张。 累计 15.793 秒。
+- 16:36:04 【convert 019】已核对 6000 张；写入 0 张。 累计 21.407 秒。
+- 16:36:10 【convert 020】已核对 8000 张；写入 0 张。 累计 27.136 秒。
+- 16:36:13 【convert 021】已生成 manifests/matrices.csv，写入 0，复用 9145。 累计 30.512 秒。
+- 16:36:13 【convert 023】仓库根目录执行 `make -C datasets/caltech101 test`，入口 scripts/matrix.py。输入 manifests/source_images.csv 和 manifests/matrices.csv、matrices/；结果追加本日志。 累计 0.000 秒。
+- 16:36:13 【convert 025】仓库根目录执行 `make -C datasets/caltech101 test`，退出码 0 ，耗时 23.948 秒。
+- 16:36:37 【convert 024】离线校验通过：9145 个独立矩阵，共 8555709860 字节；路径、摘要、形状、类型、数值范围及灰度通道一致。 累计 23.739 秒。
+- 16:37:07 【verify 001】以 `find /home /var/tmp/caltech101-qrwp5l8d /tmp/caltech101-jntay6ib -name matrix.py -o -name caltech-101.zip` 定位文件（不足一秒）；旧 /tmp 目录不存在，退出 1。使用转换阶段在 /var/tmp/caltech101-qrwp5l8d 重取并校验的官方包，见 OPERATIONS.md。 在仓库根目录启用 `source /var/tmp/caltech101-env/bin/activate`，本次 `export RAW=/var/tmp/caltech101-qrwp5l8d`。如需重新比对，在已安装 requirements.txt 依赖的 Linux 环境中依次运行：  export RAW=$(mktemp -d /var/tmp/caltech101-XXXXXXXX) python3 -B datasets/caltech101/scripts/download.py python3 -B datasets/caltech101/scripts/verify.py --cleanup  只在新建的专用下载目录使用 --cleanup；省略此参数则保留缓存。仅复测矩阵运行 `make -C datasets/caltech101 test`。
+- 16:38:36 【verify 002】仓库根目录运行 `python3 -B datasets/caltech101/scripts/verify.py --cleanup`。内存流式读取已验证 ZIP 内的 TAR，Pillow 重新解码，按色带与 NPY 每隔三列精确比较，灰度逐带复核。 累计 0.000 秒。
+- 16:38:38 【verify 003】核实 /var/tmp/caltech101-qrwp5l8d 为当前用户私有实际路径，无符号链接、硬链接或其他文件。官方 ZIP MD5、SHA256 及 66 份分片逐字节通过。共 67 文件、274829528 字节，解压落盘图片 0 张。 累计 1.203 秒。
+- 16:38:47 【verify 004】逐通道精确比对通过 2000 张。 累计 10.754 秒。
+- 16:38:53 【verify 005】逐通道精确比对通过 4000 张。 累计 16.541 秒。
+- 16:38:59 【verify 006】逐通道精确比对通过 6000 张。 累计 22.690 秒。
+- 16:39:04 【verify 007】逐通道精确比对通过 8000 张。 累计 27.079 秒。
+- 16:39:06 【verify 008】102 目录（8677 前景、468 背景，含无扩展名 tmp），9145 张、灰度 411 张。三份清单的类别、数量、输入输出 SHA256、尺寸、类型与全部 2138634825 个 RGB 分量零差异。8 位净载荷 1.9918 GiB；H×3W FP32 加 NPY 文件头共 8555709860 字节（7.97 GiB）。 累计 29.849 秒。
+- 16:39:07 【convert 026】仓库根目录执行 `make -C datasets/caltech101 test`，入口 scripts/matrix.py。输入 manifests/source_images.csv 和 manifests/matrices.csv、matrices/；结果追加本日志。 累计 0.000 秒。
+- 16:39:07 【verify 009】隔离副本 matrices/BACKGROUND_Google/image_0001.npy 末字节翻转一位，`make test` 命中该图 SHA256 错误并返回 2。副本自动释放，正式矩阵未改。 累计 30.256 秒。
+- 16:39:07 【verify 010】仓库根目录 `make -C datasets/caltech101 test`，入口 scripts/matrix.py；清除进程 RAW。 累计 30.256 秒。
+- 16:39:36 【convert 027】离线校验通过：9145 个独立矩阵，共 8555709860 字节；路径、摘要、形状、类型、数值范围及灰度通道一致。 累计 29.468 秒。
+- 16:39:36 【verify 011】全量离线恢复检查通过，9145 份矩阵与清单路径、形状、类型、数值范围、灰度通道和 SHA256 一致，退出 0，耗时 29.649 秒。 累计 59.905 秒。
+- 16:39:37 【convert 028】仓库根目录执行 `make -C datasets/caltech101 test`，入口 scripts/matrix.py。输入 manifests/source_images.csv 和 manifests/matrices.csv、matrices/；结果追加本日志。 累计 0.000 秒。
+- 16:39:37 【verify 012】核实 /var/tmp/caltech101-qrwp5l8d 为当前用户私有实际路径，无符号链接、硬链接或其他文件。官方 ZIP MD5、SHA256 及 66 份分片逐字节通过。共 67 文件、274829528 字节，解压落盘图片 0 张。 累计 60.527 秒。
+- 16:39:37 【verify 013】正式矩阵已同步。仅移除上述本次下载 ZIP 和已核对的分片，再删除空目录。 累计 60.533 秒。
+- 16:39:37 【verify 014】该缓存目录已不存在，残留 0 文件、0 字节。 累计 60.566 秒。
+- 16:39:37 【verify 015】仓库根目录 `make -C datasets/caltech101 test`，入口 scripts/matrix.py；清除进程 RAW。 累计 60.566 秒。
+- 16:39:58 【convert 029】离线校验通过：9145 个独立矩阵，共 8555709860 字节；路径、摘要、形状、类型、数值范围及灰度通道一致。 累计 20.803 秒。
+- 16:39:58 【verify 016】全量离线恢复检查通过，9145 份矩阵与清单路径、形状、类型、数值范围、灰度通道和 SHA256 一致，退出 0，耗时 21.034 秒。 累计 81.600 秒。
+- 16:40:47 【publication 001】仓库根目录 `git status -sb -uall`、`git ls-remote origin refs/heads/a/tensor-v1`：本地和远端均为 da173c5；`which gh git-lfs` 未找到工具，无法确认账户剩余配额。Free 的 10 GiB 存储和 10 GiB 下载各需至少 7.97 GiB 可用量才够一份完整数据，未验证余量和零付费设置，故排除矩阵与 LFS 指针。
+- 16:41:39 【publication 002】运行 `python3 datasets/caltech101/scripts/read_matrix.py datasets/caltech101/matrices/BACKGROUND_Google/image_0001.npy`，结果 `shape=(144, 435) dtype=float32 RGB(0,0)=[160.0, 31.0, 0.0]`。 本轮累计 3.038 秒。
+- 16:41:41 【publication 003】`git add -- datasets/caltech101` 的显式文件白名单共 18 项；`git diff --cached --name-only`、暂存内容脱敏检查与 `git diff --cached --check` 通过。仅含脚本、构建和依赖配置、清单、说明和日志，无原图、归档、作业描述或矩阵。 本轮累计 4.667 秒。
+- 16:42:51 【publication 004】`git push origin HEAD:refs/heads/a/tensor-v1` 成功，`git ls-remote origin refs/heads/a/tensor-v1` 确认 7f3da3cffe7a7c3a3fd26d17c2312381d33c7ba2。独立浅克隆在 40 秒限制内未返回，改用 `curl -fsSL "https://api.github.com/repos/$OWNER/AI_compile_homework/git/trees/7f3da3cffe7a7c3a3fd26d17c2312381d33c7ba2?recursive=1"` 对照 `git ls-tree -r HEAD -- datasets/caltech101/`，18 项一致，含三份清单。复核用时 1.856 秒。无本阶段 LFS 对象。用同一推送命令补交本日志。
+- 16:50:04 【subset500 001】核对 datasets/caltech101 下的 Git 状态、原始清单、校验入口及尺寸分布，准备缩减到 500 份。
+- 16:51:28 【subset500 002】预检中修正脚本引号与 Git 根路径；双维均对齐去重仅244种，改为列对齐优先。按类别轮询，行列至少64，优先双维16对齐、列16对齐、行8对齐和较大面积，来源路径破同分；形状与摘要分别去重。列4对齐450，列非4对齐50。保留名单见 manifests/matrices.csv。先核对全部原始 SHA256。
+- 16:51:58 【subset500 003】全部 9145 个文件哈希一致，独立目录 500 份离线校验通过。按原清单与 selected.txt 的差集逐个检查真实路径后删除，不递归删除目录。
+- 16:51:59 【subset500 004】保留 500 份（500 种形状，102 类），共 579305488 字节；删除 8645 份，共 7976404372 字节。 在 datasets/caltech101 下执行 make test，复核保留集合。
+- 16:52:00 【convert 030】仓库根目录执行 `make -C datasets/caltech101 test`，入口 scripts/matrix.py。输入 manifests/source_images.csv 和 manifests/matrices.csv、matrices/；结果追加本日志。 累计 0.000 秒。
+- 16:52:01 【convert 031】离线校验通过：500 个独立矩阵，共 579305488 字节；路径、摘要、形状、类型、数值范围及灰度通道一致。 累计 1.116 秒。
+- 16:52:01 【subset500 005】make test 退出 0。筛选与校验耗时 33.99 秒。仓库根目录运行 make -C datasets/caltech101 prepare 可从原包按 selected.txt 仅还原 500 份。
+- 16:52:42 【subset500 006】已更新转换及原图复核脚本、README 和固定清单。git diff --check 发现日志末尾空行，去除尾部空白后复查。以 git push origin HEAD:refs/heads/a/tensor-v1 同步清单、脚本和文档。
+- 16:56:40 【publish500 001】在 datasets/caltech101 中核对分支与远端、检查 500 份 NPY 的单文件大小和清单 SHA256；执行 make test。
+- 16:56:41 【convert 032】仓库根目录执行 `make -C datasets/caltech101 test`，入口 scripts/matrix.py。输入 manifests/source_images.csv 和 manifests/matrices.csv、matrices/；结果追加本日志。 累计 0.000 秒。
+- 16:56:42 【convert 033】离线校验通过：500 个独立矩阵，共 579305488 字节；路径、摘要、形状、类型、数值范围及灰度通道一致。 累计 1.005 秒。
+- 16:57:01 【publish500 002】500 份 SHA256、形状和数据校验通过，总计 579305488 字节，最大 25804928 字节。按 manifests/matrices.csv 的 matrix 列逐项加入普通 Git，提交前逐个比对暂存对象与原文件摘要。克隆后在仓库根目录运行 make -C datasets/caltech101 test。
+- 18:08:09 【protocol-inputs 001】初始化 python3 - 失败 引号转义错误，耗时未测；改用参数编码重试
+- 18:08:16 【protocol-inputs 002】目录 pwd ~/projects/AI_compile_homework 0.0018 s
+- 18:08:16 【protocol-inputs 003】分支 git status -sb | head ## a/tensor-v1...origin/a/tensor-v1 ?? OPERATIONS.md 0.0705 s
+- 18:08:16 【protocol-inputs 004】版本 git show -s --format=%H a1cbdb1 a1cbdb1fb15f5f15775cacf943bca2597edff37d 0.0295 s
+- 18:08:16 【protocol-inputs 005】布局 ls -a . .. .git .gitattributes .gitignore .local .vscode LEARNING.md LICENSE README.md RESOURCES.md datasets official_docs pictures OPERATIONS.md sysycompiler 培训资料 0.0019 s
+- 18:08:16 【protocol-inputs 006】资料 git ls-files | grep -Ei 'cifar|caltech|bolt' | grep -Ev 'npy|jpg|png|txt' | head -40 datasets/caltech101/.gitignore datasets/caltech101/Makefile datasets/caltech101/README.md datasets/caltech101/docs/report.md datasets/caltech101/docs/source.md OPERATIONS.md OPERATIONS.md datasets/caltech 0.0027 s
+- 18:08:16 【protocol-inputs 007】数据 git show --stat a1cbdb1 | tail -10 .../caltech101/matrices/water_lilly/image_0029.npy | Bin 0 -> 637328 bytes .../caltech101/matrices/wheelchair/image_0057.npy | Bin 0 -> 1033328 bytes datasets/caltech101/matrices/wild_cat/image_0007.npy | Bin 0 -> 640928 bytes datasets/calte 2.3823 s
+- 18:08:19 【protocol-inputs 008】环境 python3 -m pip show numpy | head 0.0197 s
+- 18:08:25 【protocol-inputs 009】pip缺失，直接查环境 python3 -c 查询 NumPy 版本 1.26.4 0.239 s
+- 18:08:26 【protocol-inputs 010】查找数据 find ~/projects -iname "*cifar*" -o -name bolt -o -name amm_main.py -o -name pyvenv.cfg | head -50 0.0761 s
+- 18:08:26 【protocol-inputs 011】矩阵清单 head -2 datasets/caltech101/manifests/matrices.csv source,category,mode,width,height,rows,cols,dtype,order,channels,transform,input_sha256,matrix,status,output_sha256 101_ObjectCategories/BACKGROUND_Google/image_0003.jpg,BACKGROUND_Google,RGB,144,144,144,432,<f4,C,RGB,native;gray-repeat;no-scale;no-c 0.002 s
+- 18:08:26 【protocol-inputs 012】说明 head -50 datasets/caltech101/README.md # Caltech-101 二维 RGB 矩阵交接 当前使用 500 份矩阵（579,305,488 字节），覆盖 102 类和 500 种不同形状。450 份列数为 4 的倍数，50 份用于尾列；按形状筛选，未经性能排名。原始 9,145 份的统计仅供历史追溯。见筛选日志和固定名单。公开分支 `a/tensor-v1` 已直接收录这 500 份 NPY，普通 Git 即可取回。克隆该分支并安装依赖后 0.0035 s
+- 18:08:26 【protocol-inputs 013】忽略目录 ls .local state 0.0032 s
+- 18:08:26 【protocol-inputs 014】基线 git rev-parse HEAD a1cbdb1fb15f5f15775cacf943bca2597edff37d 0.0019 s
+- 18:08:26 【protocol-inputs 015】空间 df -h . Filesystem Size Used Avail Use% Mounted on /dev/sdd 1007G 6.8G 949G 1% / 0.0027 s
+- 18:08:33 【protocol-inputs 016】Windows资料 find -iname '*cifar*' -o -name bolt -o -name amm_main.py | head -60 $CIFAR_DIR/bolt $CIFAR_DIR/cifar100_labels_test.npy 0.6906 s
+- 18:08:33 【protocol-inputs 017】WSL资料 find ~ -iname '*cifar*' -o -name bolt -o -name amm_main.py | head -30 0.3145 s
+- 18:08:34 【protocol-inputs 018】矩阵清单摘要 sha256sum datasets/caltech101/manifests/matrices.csv 9b5f900b0d0b9e46d48af6632ad0da93ca39b2a206d0cfca4e696731cb756bcd datasets/caltech101/manifests/matrices.csv 0.007 s
+- 18:08:41 【protocol-inputs 019】资料目录 ls $CIFAR_DIR/.. exit=0, lines=5 0.0129 s
+- 18:08:41 【protocol-inputs 020】官方代码 find $CIFAR_DIR/bolt -name '*.py' | head -25 exit=0, lines=0 0.0097 s
+- 18:08:41 【protocol-inputs 021】来源 ls $CIFAR_DIR exit=0, lines=54 0.0081 s
+- 18:08:41 【protocol-inputs 022】检查日志 head -6 OPERATIONS.md exit=0, lines=6 0.0026 s
+- 18:08:49 【protocol-inputs 023】官方实现 grep -inE 'filter|sobel|gauss|conv|cifar|patch' $CIFAR_DIR/md.py | head -85 exit=0, lines=68 0.0132 s
+- 18:08:49 【protocol-inputs 024】论文对照 grep -inE 'sobel|gauss|caltech' $CIFAR_DIR/paper.txt | head -22 exit=0, lines=5 0.0118 s
+- 18:08:49 【protocol-inputs 025】资料检查 head -18 $CIFAR_DIR/audit.md exit=0, lines=11 0.008 s
+- 18:08:57 【protocol-inputs 026】核对展开 sed -n '319,380p;404,430p;485,526p;610,633p' $CIFAR_DIR/md.py exit=0, lines=155 0.0181 s
+- 18:08:57 【protocol-inputs 027】论文 sed -n '796,813p' $CIFAR_DIR/paper.txt exit=0, lines=18 0.0346 s
+- 18:08:57 【protocol-inputs 028】哈希 head -4 $CIFAR_DIR/sha256.txt exit=0, lines=4 0.035 s
+- 18:08:57 【protocol-inputs 029】窗口 python3 -m zipfile -l $CIFAR_DIR/bolt.zip | grep window.py exit=1, lines=0 0.4411 s
+- 18:09:04 【protocol-inputs 030】检查压缩包失败 file $CIFAR_DIR/bolt.zip exit=0, lines=1 0.1329 s
+- 18:09:04 【protocol-inputs 031】查窗口代码 find -iname window.py exit=0, lines=0 0.5176 s
+- 18:09:05 【protocol-inputs 032】查询模块 head -25 $CIFAR_DIR/md.py exit=0, lines=25 0.0036 s
+- 18:09:05 【protocol-inputs 033】核实版本 sha256sum $CIFAR_DIR/md*.py exit=0, lines=2 0.0283 s
+- 18:09:05 【protocol-inputs 034】查看来源 head -4 $CIFAR_DIR/sources.tsv exit=0, lines=4 0.0138 s
+- 18:09:13 【protocol-inputs 035】核实边界 curl --max-time 10 -fsSL https://raw.githubusercontent.com/dblalock/bolt/e7726a4c165cc45ac117e9eabd8761013a26640e/experiments/python/window.py | grep -A60 'def extract_conv2d_windows' exit=0, lines=61 0.6942 s
+- 18:09:14 【protocol-inputs 036】压缩包诊断 python3 -m zipfile -l $CIFAR_DIR/bolt.zip 2>&1 | tail -4 exit=0, lines=4 0.1514 s
+- 18:09:14 【protocol-inputs 037】日志检查 wc -l OPERATIONS.md exit=0, lines=1 0.0045 s
+- 18:09:37 【protocol-inputs 038】全量核验 python3 - SHA256, H,3W, <f4,C, uint8, gray, sets (500, 102, 579305488) 2.3505 s
+- 18:09:39 【protocol-inputs 039】容量 python3 - MKN d=0 (61608053028, 14342400, 330410298, (1280, 5376, 1280)) 0.0018 s
+- 18:09:39 【protocol-inputs 040】容量 python3 - MKN d=2 (2575092492, 62188234, 1382947042, (2144420, 27, 2)) 0.0016 s
+- 18:09:39 【protocol-inputs 041】容量 python3 - MKN d=4 (3533075400, 162522123, 3580220572, (2138448, 75, 1)) 0.0007 s
+- 18:09:39 【protocol-inputs 042】核实资产 python3 - sha256 + np.load cifar100_labels_test.npy ('cifar100_labels_test.npy', (10000, 1), dtype('int64')) 0.0156 s
+- 18:09:39 【protocol-inputs 043】核实资产 python3 - sha256 + np.load cifar100_labels_train.npy ('cifar100_labels_train.npy', (50000, 1), dtype('int64')) 0.0189 s
+- 18:09:39 【protocol-inputs 044】核实资产 python3 - sha256 + np.load cifar100_softmax_W.npy ('cifar100_softmax_W.npy', (512, 100), dtype('float32')) 0.016 s
+- 18:09:39 【protocol-inputs 045】核实资产 python3 - sha256 + np.load cifar100_softmax_b.npy ('cifar100_softmax_b.npy', (100,), dtype('float32')) 0.0164 s
+- 18:09:39 【protocol-inputs 046】核实资产 python3 - sha256 + np.load cifar100_softmax_inputs_test.npy ('cifar100_softmax_inputs_test.npy', (10000, 512), dtype('float32')) 0.2879 s
+- 18:09:40 【protocol-inputs 047】核实资产 python3 - sha256 + np.load cifar100_softmax_inputs_train.npy ('cifar100_softmax_inputs_train.npy', (50000, 512), dtype('float32')) 1.2522 s
+- 18:09:41 【protocol-inputs 048】核实资产 python3 - sha256 + np.load cifar100_softmax_outputs_test.npy ('cifar100_softmax_outputs_test.npy', (10000, 100), dtype('float32')) 0.0623 s
+- 18:09:41 【protocol-inputs 049】核实资产 python3 - sha256 + np.load cifar100_softmax_outputs_train.npy ('cifar100_softmax_outputs_train.npy', (50000, 100), dtype('float32')) 0.2414 s
+- 18:09:41 【protocol-inputs 050】核实资产 python3 - sha256 + np.load cifar10_labels_test.npy ('cifar10_labels_test.npy', (10000, 1), dtype('int64')) 0.0102 s
+- 18:09:41 【protocol-inputs 051】核实资产 python3 - sha256 + np.load cifar10_labels_train.npy ('cifar10_labels_train.npy', (50000, 1), dtype('uint8')) 0.0117 s
+- 18:09:41 【protocol-inputs 052】核实资产 python3 - sha256 + np.load cifar10_softmax_W.npy ('cifar10_softmax_W.npy', (512, 10), dtype('float32')) 0.0074 s
+- 18:09:41 【protocol-inputs 053】核实资产 python3 - sha256 + np.load cifar10_softmax_b.npy ('cifar10_softmax_b.npy', (10,), dtype('float32')) 0.0141 s
+- 18:09:41 【protocol-inputs 054】核实资产 python3 - sha256 + np.load cifar10_softmax_inputs_test.npy ('cifar10_softmax_inputs_test.npy', (10000, 512), dtype('float32')) 0.2619 s
+- 18:09:41 【protocol-inputs 055】核实资产 python3 - sha256 + np.load cifar10_softmax_inputs_train.npy ('cifar10_softmax_inputs_train.npy', (50000, 512), dtype('float32')) 1.2018 s
+- 18:09:43 【protocol-inputs 056】核实资产 python3 - sha256 + np.load cifar10_softmax_outputs_test.npy ('cifar10_softmax_outputs_test.npy', (10000, 10), dtype('float32')) 0.0184 s
+- 18:09:43 【protocol-inputs 057】核实资产 python3 - sha256 + np.load cifar10_softmax_outputs_train.npy ('cifar10_softmax_outputs_train.npy', (50000, 10), dtype('float32')) 0.0368 s
+- 18:09:43 【protocol-inputs 058】偏置复核 python3 - max abs X@W-(Y-b) 10 test 1.5258789e-05 0.1216 s
+- 18:09:43 【protocol-inputs 059】偏置复核 python3 - max abs X@W-(Y-b) 10 train 1.6212463e-05 0.545 s
+- 18:09:43 【protocol-inputs 060】偏置复核 python3 - max abs X@W-(Y-b) 100 test 2.4795532e-05 0.3875 s
+- 18:09:44 【protocol-inputs 061】偏置复核 python3 - max abs X@W-(Y-b) 100 train 2.861023e-05 1.8457 s
+- 18:10:32 【protocol-inputs 062】建立目录 mkdir -p sysycompiler/testbench/st None 0.0008 s
+- 18:10:32 【protocol-inputs 063】冻结协议 python3 - 写入 PROTOCOL.md 1963 0.0002 s
+- 18:10:32 【protocol-inputs 064】固定摘要 python3 - 写入 cifar.sha256 1514 0.0052 s
+- 18:10:32 【protocol-inputs 065】日志迁移 mv OPERATIONS.md sysycompiler/testbench/st 准备迁移，zip 不完整改用固定提交 raw 成功，pip 缺失改用系统 numpy 1.26.4 成功 0.0 s
+- 18:10:32 【protocol-inputs 066】核实落盘 python3 - 协议及摘要行数 (True, 16) 0.0001 s
+- 18:11:02 【runner 001】环境核对 git status -sb、cat testbench/st/PROTOCOL.md Makefile；a/tensor-v1，未有 Makefile，返回1；18:11:10–18:11:52 检查 src/main.rs、tensor_lower.rs、testbench/test.py，rg 缺失改 grep，确认双路共享 getfarray/putfarray。
+- 18:11:32 【protocol-inputs 067】确认工作区 ls ['OPERATIONS.md', 'PROTOCOL.md', 'cifar.sha256'] 0.0001 s
+- 18:11:32 【protocol-inputs 068】确认约定 读取 PROTOCOL.md # S/T 输入与结果协议 v1 Ubuntu-24.04, a/tensor-v1, a1cbdb1fb15f5f15775cacf943bca2597edff37d。datasets/caltech101/manifests/matrices.csv 文件 SHA256 9b5f900b0d0b9e46d48af6632ad0da93ca39b2a206d0cfca4e696731cb756bcd，按原顺序从 0001 到 050 0.0001 s
+- 18:11:32 【protocol-inputs 069】输入清单 读取 cifar.sha256 a7951b0610e7ac95370ff67a550b0ea7e5be7512bf888dd710b3041c6006db8a cifar100_labels_test.npy 31c9dcbe1d155240c098bb39ebf7f07d84f8139982ed45a6e60aa4f58218acd0 cif 0.0001 s
+- 18:12:07 【protocol-inputs 070】编写输入模块 python3 - 独占创建 inputs.py 5613 0.0002 s
+- 18:12:07 【protocol-inputs 071】窗口首尾、转置和错误输入 python3 -B - 首图三算子及长度、NaN、超差 {"passed": true, "max_abs": 0.0, "row": 0, "col": 0, "max_rel": 0.0} 0.1419 s
+- 18:12:07 【protocol-inputs 072】全量生成输入及参考摘要 OPENBLAS_NUM_THREADS=1 python3 -B inputs.py ["op,K aligned,N aligned: Counter({('sobel', False, False): 500, ('gauss5x5', False, False): 500, ('gram', True, False): 231, ('gram', True, True): 219, ('gram', False, True): 45, ('gram', False, False): 5, ('cifar', Tru 99.2644 s
+- 18:14:31 【runner 002】make test-compare ARGS="--out target/st/smoke --cases gram-0001,sobel-0001,gauss5x5-0001" 工具超时60秒，未产生样本。
+- 18:14:50 【runner 003】校准 OPENBLAS_NUM_THREADS=1 python3 -B testbench/st/runner.py compare --out target/st/smoke --cases gram-0001,sobel-0001,gauss5x5-0001,cifar10-test，初版默认双档（现需 --mode both），单轮串行；18:15:16 结束约26秒；结束日志 time 重名，18:15:37 python3 -B testbench/st/runner.py report --out target/st/smoke 读断点16/16通过，修复字段。
+- 18:15:53 【runner 004】python3 -B testbench/st/runner.py compare --out target/st/retry --cases sobel-0001 --timeout 0.000001 预期失败，去掉超时重试0.584秒4/4通过，断点复用0.011秒。
+- 18:17:42 【runner 005】make full 预览1504例，未执行。python3 -B testbench/st/runner.py compare --cases sobel-0001,gauss5x5-0001 --out target/st/probe1 单档O1，0.8秒4/4通过，make progress 显示 completed。
+- 18:18:07 【runner 006】重复 probe1 复用2/2，<0.1秒。python3 -B testbench/st/runner.py S --cases sobel-0001 --out target/st/probe2 --timeout 0.000001 预期0.2秒失败，make progress 显示 failed；18:18:08 去掉超时重试0.1秒通过。
+- 18:18:08 【runner 007】导出 runner-calibration.csv。CLOCK_MONOTONIC 第二次读取结束至输出函数入口；wall 为 QEMU 子进程全程，差值含启动、I/O、退出等，编译链接单列。整轮 elapsed 包含输入、参考、编译链接、QEMU、校验及汇总，另计 cargo build。quick 每3图取首图及全部4项CIFAR，共505例；各类 O1 单样本 kernel_ns/MAC 乘清单对应 MAC 粗估 S 513秒、T 624秒，另加逐例约0.2–0.4秒开销，约10–14分钟/组，受机器负载影响，未做全量或正式多轮计时。
+- 18:18:57 【quick-correct 001】git status -sb、git log -1 --format=%h、cat Makefile sysycompiler/Makefile 及协议、runner.py；约1秒，默认 quick。
+- 18:19:03 【quick-correct 002】cat inputs.py io.c scalar.sy tensor.sy regression.py OPERATIONS.md；约1秒，按 ID 加载，参考为 NumPy FP32。
+- 18:19:13 【quick-correct 003】python3 -B 读 inputs.csv 分层，make full 仅预览1504项；make -n test-s test-t test-compare test-all benchmark 核对默认入口，约1秒。
+- 18:19:24 【quick-correct 004】/usr/bin/time -f "%e %M %x" make test-s ARGS="--out target/st/pilot --cases gram-0278,gram-0411,gram-0046,sobel-0257,sobel-0046,gauss5x5-0257,gauss5x5-0046,cifar10-test,cifar100-test"，9/9，34.18秒，含构建；运行器14.5秒。
+- 18:20:05 【quick-correct 005】grep finish events.jsonl，约1秒；各例端到端秒数依次0.249/0.800/3.719/0.254/0.582/0.299/0.838/1.065/6.666。
+- 18:20:15 【quick-correct 006】python3 -B csv 分层取样，约1秒。按 op、K%4、N%4 升序分层，各层按 MAC 稳定升序，取 round((层大小-1)*分位) 并保序去重。Gram 10层各取0、50%、95%；Sobel/Gaussian 各取0至80%每10%及95%；末尾附 CIFAR10/100 测试各一。校准已覆盖95%规模与两个测试集；保留这一级而不补极端大图和训练集凑时间。26+10+10+2=48，2818950280 MAC。替代 OPERATIONS.md 中505例初案。 quick.txt SHA256 e1f36bc4103854ffb3cd09ac6648275ddfce3d1c0ff953592470ddc5eb576aad；inputs.csv SHA256 6a7448a3ef058f8093171fb05df21cfb49a9219fdc96f3ca3a7c413c58b60f27。
+- 18:20:25 【quick-correct 007】python3 -B 修改错误定位引号失败，未写入，<1秒；18:20:36 修正后检查 NaN、Inf、长度、超差，4/4正确拒绝，<1秒。fail_row/col 为首个非有限或超差位置，-1 表示无位置，row/col 为最大绝对误差位置。
+- 18:20:36 【quick-correct 008】/usr/bin/time -f "%e %M %x" make test-s，-O1 单轮 1800秒/例，OPENBLAS_NUM_THREADS=OMP_NUM_THREADS=1，含 cargo 重编译、准备、I/O、QEMU 和校验。18:21:47 通过48/48，复用0，71.06秒，运行器50.6秒。
+- 18:21:53 【quick-correct 009】/usr/bin/time -f "%e %M %x" make test-t，同上加 -tensor，cargo 增量，无断点复用。18:22:44 通过48/48，50.98秒，运行器49.9秒。勿以构建差异推断内核性能。
+- 18:22:57 【quick-correct 010】python3 -B 核对 target/st/quick/O1/{S,T} 下 config、progress、逐例 JSON，导出 quick-correct.csv，0.029秒；96个输入形状和摘要正确，NumPy 最大绝对误差0，48对输出哈希相同。编译器及源组合指纹 26f9b1a504d663dc33184be68515f496f8ad22f0e5d33f5477258726d0fe0315。复现请用全新输出目录：make test-s ARGS="--out target/st/freshS"，T 同理另指定 freshT。
+- 18:23:20 【quick-correct 011】python3 -B 日志脱敏及固化，成功 0.0009 秒
+- 18:24:02 【quick-timing 001】复核 make test-s O1 48/48 单轮 results.csv 与 inputs.csv 逐项核对。内核 39.903186s，QEMU含启动IO 40.800651s，整组 71.06s，较600s下限少528.94s；整组另含构建、输入准备和验证。
+- 18:24:02 【quick-timing 002】复核 make test-t O1 48/48 单轮 results.csv 与 inputs.csv 逐项核对。内核 39.361977s，QEMU含启动IO 40.252086s，整组 50.98s，较600s下限少549.02s；整组另含构建、输入准备和验证。
+- 18:24:02 【quick-timing 003】配置、输入及输出摘要48对一致；冻结48例与历史505例预算基础不同，不能推断稳定加速。复核耗时 0.008s
+- 18:24:02 【quick-timing 004】python3 -B testbench/st/runner.py compare --suite full --dry-run 耗时 0.139s rc=0 full compare O1 1504 cases 1 repeat 71095420920 MAC per variant/mode/repeat
+- 18:24:03 【quick-timing 005】python3 -B testbench/st/runner.py compare --suite full --dry-run --repeat 2 耗时 0.135s rc=0 full compare O1 1504 cases 2 repeat 71095420920 MAC per variant/mode/repeat
+- 18:24:03 【quick-timing 006】python3 -B testbench/st/runner.py compare --suite full --dry-run --repeat 0 耗时 0.136s rc=2 runner.py: error: argument --repeat: invalid choice: 0 (choose from 1, 2)
+- 18:24:03 【quick-timing 007】python3 -B testbench/st/runner.py compare --suite full --dry-run --repeat 3 耗时 0.142s rc=2 runner.py: error: argument --repeat: invalid choice: 3 (choose from 1, 2)
+- 18:25:15 【publish 001】git branch --show-current rc=0 0.002 s
+- 18:25:15 【publish 002】git rev-parse HEAD rc=0 0.001 s
+- 18:25:15 【publish 003】git diff --cached --name-only rc=0 0.002 s
+- 18:25:15 【publish 004】python3 -B 规范化 OPERATIONS.md 用户及主机路径；18:24:34 git status -sb -uall、git ls-remote --heads origin main a/tensor-v1 核实基线 a1cbdb1/main f894439，约1秒 0.006 s
+- 18:25:15 【publish 005】python3 -B csv 比对 cases()、inputs.csv 1504行与 quick.txt 48项及 quick-correct.csv 96行，输入一致、O1单轮、全部零误差、输出48对一致 0.089 s
+- 18:25:33 【publish 006】make -s test-s ARGS=--dry-run rc=0 17.657 s
+- 18:25:55 【publish 007】make -s test-t ARGS=--dry-run rc=0 21.953 s
+- 18:26:33 【publish 008】git branch --show-current rc=0 0.002 s
+- 18:26:33 【publish 009】git rev-parse HEAD rc=0 0.005 s
+- 18:26:33 【publish 010】git diff --cached --name-only rc=0 0.004 s
+- 18:26:33 【publish 011】python3 -B 18:25:57 脚本引号错误及超时，18:26:12 Python 引号失败<1秒，改正后通过stdin；规范化 OPERATIONS.md 用户及主机路径；18:24:34 git status -sb -uall、git ls-remote --heads origin main a/tensor-v1 核实基线 a1cbdb1/main f894439，约1秒 0.012 s
+- 18:26:33 【publish 012】python3 -B csv 比对 cases()、inputs.csv 1504行与 quick.txt 48项及 quick-correct.csv 96行，输入一致、O1单轮、全部零误差、输出48对一致 0.09 s
+- 18:26:51 【publish 013】make -s -o st-build test-s ARGS=--dry-run rc=0 17.753 s
+- 18:27:09 【publish 014】make -s -o st-build test-t ARGS=--dry-run rc=0 17.517 s
+- 18:27:26 【publish 015】make -s -o st-build test-compare ARGS=--dry-run rc=0 17.724 s
+- 18:28:03 【publish 016】18:27:29 上轮调用超时55秒，复查分支后 make -s -C sysycompiler -o st-build 各动作 ARGS=--dry-run 验证48，full预览1504；发布耗时记录在本地 target/st/publish-git.log
+- 18:41:23 【交接】env TZ=Asia/Shanghai date -Is 核时成功。
+- 18:42:24 【v11-scope 001】列出课程和阶段文件，定位计划与PDF工具 失败 3686ms
+- 18:42:25 【v11-scope 002】git grep -n tensor main.rs frontend/mod.rs，读取图定义及测试入口 成功 852ms
+- 18:42:31 【v11-scope 003】目录复查；which pdftotext 未找到，检查宿主 python 可用解析器 成功 182ms
+- 18:42:32 【v11-scope 004】python 检查 fitz pypdf 成功 262ms
+- 18:42:41 【v11-scope 005】python -X utf8 PyMuPDF 课程PDF 第3、8页 get_text；读取三人计划和测试目录 成功 2145ms
+- 18:43:32 【v11-graph 001】WSL Ubuntu-24.04 sysycompiler pwd 171ms、git status -sb 175ms 确认 a/tensor-v1 干净。
+- 18:43:33 【v11-graph 002】git ls-files *tensor*.rs *tensor/*.rs 183ms；cat src/tensor/mod.rs src/frontend/tensor.rs 201ms 退出1：前者不存在，后者读取成功。
+- 18:43:46 【v11-graph 003】cat src/frontend/tensor.rs 181ms，mkdir -p src/frontend/tensor 177ms，ls -la 同目录155ms 成功，which cargo rustfmt 154ms 退出1 缺rustfmt。
+- 18:43:52 【v11-graph 004】find ~/.rustup /opt -name rustfmt 227ms 退出1 缺目录及工具，手工排版。
+- 18:43:58 【v11-graph 005】cat src/frontend/tensor_lower.rs 197ms 确认输入顺序。
+- 18:43:58 【V1.1 验收 001】北京时间 git status -sb rc=0 172ms
+- 18:43:59 【V1.1 验收 002】北京时间 git rev-parse HEAD rc=0 175ms
+- 18:43:59 【V1.1 验收 003】北京时间 cat testbench/st/io.c testbench/st/scalar.sy rc=0 179ms
+- 18:43:59 【V1.1 验收 004】北京时间 grep -nE gcc|compiler|qemu|O[012]|numpy|input|output testbench/st/runner.py rc=127 190ms
+- 18:44:00 【V1.1 验收 005】北京时间 ls target/release/compiler testbench rc=0 182ms
+- 18:44:00 【V1.1 验收 006】北京时间 python3 -c 查询 NumPy 版本 rc=0 395ms
+- 18:44:01 【V1.1 验收 007】北京时间 which cargo aarch64-linux-gnu-gcc qemu-aarch64 rc=0 152ms
+- 18:44:01 【V1.1 验收 008】北京时间 cat ../.git/v11-validation.log rc=0 258ms
+- 18:44:32 【V1.1 验收 009】北京时间 grep -nE gcc|compiler|qemu|O[012]|numpy|input|output testbench/st/runner.py rc=0 198ms
+- 18:44:32 【V1.1 验收 010】北京时间 head -65 src/main.rs rc=0 150ms
+- 18:44:33 【V1.1 验收 011】北京时间 git status -sb rc=0 225ms
+- 18:44:33 【V1.1 验收 012】北京时间 ls -l target/release/compiler rc=0 163ms
+- 18:44:33 【V1.1 验收 013】北京时间 mkdir testbench/semantics rc=0 175ms
+- 18:44:34 【V1.1 验收 014】北京时间 创建 testbench/semantics/io.c rc=0 179ms 基线 a/tensor-v1 374247d，NumPy 1.26.4，前次 grep 管道转义异常，改用 --exec；已有 io 仅支持两输入，新增定长输入夹具。
+- 18:44:37 【v11-graph 006】tee src/frontend/tensor/verify.rs 310ms 写入验证及复用推导。
+- 18:44:51 【V1.1 验收 015】北京时间 sed -n 284,300p src/main.rs rc=0 197ms
+- 18:44:51 【V1.1 验收 016】北京时间 git status -sb rc=0 234ms
+- 18:44:52 【V1.1 验收 017】北京时间 创建 testbench/semantics/run.py rc=0 199ms
+- 18:44:52 【V1.1 验收 018】北京时间 python3 testbench/semantics/run.py rc=1 25335ms 失败，检查诊断和命令参数
+- 18:45:10 【v11-graph 007】tee src/frontend/tensor/rewrite.rs 703ms 写入事务改写。
+- 18:45:11 【v11-graph 008】cat/tee src/frontend/tensor.rs 597/634ms 确认无并发改动后接入。
+- 18:45:28 【V1.1 验收 019】北京时间 修正非法形状断言：主函数 InvalidData 退出码为 1，非参数错误 2 rc=0 175ms
+- 18:45:28 【V1.1 验收 020】北京时间 git archive 374247d src build.rs Cargo.toml Cargo.lock 临时目录 + python3 testbench/semantics/run.py；seed=17，S/T default、-O1，aarch64-linux-gnu-gcc -static -O2，qemu-aarch64，rtol=atol=1e-4 rc=null 110026ms
+- 18:45:39 【v11-graph 009】tee src/frontend/tensor/rewrite.rs 494ms 补单测，git diff --check、cargo test --bin compiler tensor 所在调用120秒超时，未获结果。
+- 18:47:30 【V1.1 验收 021】北京时间 上次110秒超时；git archive 374247d + cp -a --reflink=auto target/release 到临时目录后 cargo clean --release -p sysycompiler 并 python3 testbench/semantics/run.py rc=0 48568ms MatMul invalid shape rejected BiasAdd invalid shape rejected matmul-tail default S max abs 0.0 matmul-tail default T max abs 0.0 matmul-tail ['-O1'] S max abs 0.0 matmul-tail ['-O1'] T max abs 0.0 bias default S max abs 0.0 bias default T max abs 0.0 bias ['-O1'] S max abs 0.0 bias ['-O1'] T max abs 0.0 relu default S max abs 0.0 relu default T max abs 0.0 relu ['-O1'] S max abs 0.0 relu ['-O1'] T max abs 0.0 partial default S max abs 0.0 partial default T max abs 0.0 partial ['-O1'] S max abs 0.0 partial ['-O1'] T max abs 0.0 mlp default S max abs 0.0 mlp default T max abs 0.0 mlp ['-O1'] S max abs 0.0 mlp ['-O1'] T max abs 0.0 skip-relu detected; max delta 45.171875 skip-bias detected; max delta 8.5625 shared default S max abs 0.0 shared default T max abs 0.0 shared ['-O1'] S max abs 0.0 shared ['-O1'] T max abs 0.0 PASS: 24 guest runs, 2 invalid shapes, 2 branch sensitivity checks previous temp exists True
+- 18:47:52 【v11-graph 010】ps -C cargo,rustc,git -o pid,etime,comm 234ms 有构建进程。
+- 18:47:57 【v11-graph 011】wc -l src/frontend/tensor/{rewrite,verify}.rs 712ms 170/77行。
+- 18:47:58 【v11-graph 012】git diff --check -- src/frontend/tensor.rs 375ms 通过，cargo test --offline --bin compiler tensor 20020ms 编译依赖时超时。
+- 18:48:37 【v11-graph 013】cargo test --offline --bin compiler tensor 26565ms 退出0 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+- 18:49:27 【v11-analysis 001】–18:49:45 (18s) wsl.exe -d Ubuntu-24.04 --cd ./sysycompiler，cat src/frontend/tensor.rs src/frontend/tensor/rewrite.rs；git grep -n tensor -- src；cat src/frontend/tensor_lower.rs src/frontend/tensor/verify.rs。确认拓扑、重复边、全局缓冲和循环次序。
+- 18:49:45 【v11-analysis 002】–18:50:11 (26s) ls -l src/frontend/tensor ~/.cargo/bin/cargo，用户目录未找到 cargo；which cargo rustfmt，仅 /usr/local/bin/cargo；head -14 src/frontend/tensor.rs，未注册。
+- 18:50:11 【v11-analysis 003】–18:50:17 (6s) apply_patch 修改 tensor.rs，UNC GetFileSecurityW EIO，未写入；改用 WSL 原生文件接口。
+- 18:50:17 【v11-analysis 004】–18:51:42 (85s) 编写独立分析模块、接口注释和手算单测，准备 v11-analysis-1849.sh。
+- 18:51:42 【v11-analysis 005】(0s) WSL 新建 src/frontend/tensor/analysis.rs；grep -c 确认 sed -i 注册一次；git diff --check 通过。
+- 18:51:49 【v11-analysis 006】(7s) cargo test --bin compiler tensor，退出码 0，test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+- 18:52:22 【v11-pipeline 001】cat src/main.rs 173ms 退出0
+- 18:52:23 【v11-pipeline 002】cat src/frontend/tensor.rs 194ms 退出0
+- 18:52:23 【v11-pipeline 003】head -85 src/frontend/tensor/analysis.rs 176ms 退出0
+- 18:52:23 【v11-pipeline 004】ls src/frontend/tensor 165ms 退出0
+- 18:52:59 【v11-pipeline 005】cat src/frontend/tensor.rs 169ms 退出0
+- 18:52:59 【v11-pipeline 006】cat src/main.rs 238ms 退出0
+- 18:52:59 【v11-pipeline 007】tee src/frontend/tensor/pass.rs 156ms 退出0
+- 18:52:59 【v11-pipeline 008】tee src/frontend/tensor.rs 170ms 退出0
+- 18:53:00 【v11-pipeline 009】tee src/main.rs 188ms 退出0
+- 18:53:00 【v11-pipeline 010】git diff --check -- src/main.rs src/frontend/tensor.rs 171ms 退出0
+- 18:53:00 【v11-pipeline 011】cargo test --offline --bin compiler tensor 3948ms 退出0
+- 18:53:00 【v11-pipeline 012】管线、分析与改写单测通过
+- 18:53:04 【v11-pipeline 013】cargo build --offline --bin compiler 16044ms 退出0
+- 18:53:20 【v11-pipeline 014】mktemp -d 186ms 退出0
+- 18:53:20 【v11-pipeline 015】tee /tmp/tmp.DBbTcx76Rn/a.sy 164ms 退出0
+- 18:53:20 【v11-pipeline 016】target/debug/compiler -tensor-analysis /tmp/tmp.DBbTcx76Rn/a.stats -tensor-ir /tmp/tmp.DBbTcx76Rn/a.ir /tmp/tmp.DBbTcx76Rn/a.sy 170ms 退出0
+- 18:53:21 【v11-pipeline 017】cat /tmp/tmp.DBbTcx76Rn/a.stats /tmp/tmp.DBbTcx76Rn/a.ir 167ms 退出0
+- 18:53:21 【v11-pipeline 018】target/debug/compiler -tensor -asm /tmp/tmp.DBbTcx76Rn/a.s /tmp/tmp.DBbTcx76Rn/a.sy 175ms 退出0
+- 18:53:21 【v11-pipeline 019】test -s /tmp/tmp.DBbTcx76Rn/a.s 161ms 退出0
+- 18:53:21 【v11-pipeline 020】双打印与 T 汇编生成通过
+- 18:54:00 【V1.1 验收 022】北京时间 git status -sb rc=0 0.012s
+- 18:54:00 【V1.1 验收 023】北京时间 git diff --check 374247d rc=0 0.008s
+- 18:54:00 【V1.1 验收 024】北京时间 git diff 374247d -- src/main.rs src/frontend/tensor.rs rc=0 0.008s
+- 18:54:00 【V1.1 验收 025】北京时间 ls src/frontend/tensor rc=0 0.002s
+- 18:54:00 【V1.1 验收 026】北京时间 cat src/frontend/tensor/pass.rs rc=0 0.002s
+- 18:54:00 【V1.1 验收 027】北京时间 cat testbench/st/README.md rc=0 0.002s
+- 18:54:00 【V1.1 验收 028】北京时间 tail -110 testbench/st/regression.py rc=0 0.003s
+- 18:54:00 【V1.1 验收 029】北京时间 tail -100 testbench/st/runner.py rc=0 0.002s
+- 18:54:00 【V1.1 验收 030】北京时间 ls /tmp/v11-graph-184332.md /tmp/v11-analysis-1849.md /tmp/v11-pipeline-185222.md rc=0 0.004s
+- 18:54:00 【V1.1 验收 031】北京时间 cargo test --bin compiler rc=0 0.175s
+- 18:54:01 【V1.1 验收 032】北京时间 python3 testbench/semantics/run.py rc=0 26.810s MatMul invalid shape rejected BiasAdd invalid shape rejected matmul-tail default S max abs 0.0 matmul-tail default T max abs 0.0 matmul-tail ['-O1'] S max abs 0.0 matmul-tail ['-O1'] T max abs 0.0 bias default S max abs 0.0 bias default T max abs 0.0 bias ['-O1'] S max abs 0.0 bias ['-O1'] T max abs 0.0 relu default S max abs 0.0 relu default T max abs 0.0 relu ['-O1'] S max abs 0.0 relu ['-O1'] T max abs 0.0 partial default S max abs 0.0 partial default T max abs 0.0 partial ['-O1'] S max abs 0.0 partial ['-O1'] T max abs 0.0 mlp default S max abs 0.0 mlp default T max abs 0.0 mlp ['-O1'] S max abs 0.0 mlp ['-O1'] T max abs 0.0 skip-relu detected; max delta 45.171875 skip-bias detected; max delta 8.5625 shared default S max abs 0.0 shared default T max abs 0.0 shared ['-O1'] S max abs 0.0 shared ['-O1'] T max abs 0.0 PASS: 24 guest runs, 2 invalid shapes, 2 branch sensitivity checks
+- 18:54:54 【V1.1 验收 033】北京时间 python3 testbench/st/runner.py compare --suite full --dry-run rc=0 0.148s full compare O1 1504 cases 1 repeat 71095420920 MAC per variant/mode/repeat
+- 18:54:54 【V1.1 验收 034】北京时间 python3 testbench/st/regression.py rc=0 114.598s 原功能与隐藏用例两档各 140+40，共 360/360；原有编译警告。
+- 18:56:48 【V1.1 验收 035】北京时间 target/release/compiler -tensor -S -o /tmp/tmpvo0uukrg/a.s /tmp/tmpvo0uukrg/x.sy rc=0 0.003s
+- 18:56:48 【V1.1 验收 036】北京时间 target/release/compiler -tensor -S -tensor-ir /tmp/tmpvo0uukrg/g -tensor-analysis /tmp/tmpvo0uukrg/a -o /tmp/tmpvo0uukrg/b.s /tmp/tmpvo0uukrg/x.sy rc=0 0.004s same asm=True
+- 18:56:48 【V1.1 验收 037】北京时间 target/release/compiler -tensor -S -o /tmp/tmpvo0uukrg/a.s /tmp/tmpvo0uukrg/x.sy rc=0 0.004s
+- 18:56:48 【V1.1 验收 038】北京时间 target/release/compiler -tensor -S -tensor-ir /tmp/tmpvo0uukrg/g -tensor-analysis /tmp/tmpvo0uukrg/a -o /tmp/tmpvo0uukrg/b.s /tmp/tmpvo0uukrg/x.sy rc=0 0.003s same asm=True
+- 18:56:49 【V1.1 验收 039】北京时间 python3 testbench/st/runner.py compare --out target/st/v11-check-1854 rc=0 95.847s target/st/v11-check-1854 cases 48 samples including warmups 96 failures 0 running quick T/O1 [###################-] 47/48 97.9% cifar100-test 10000×512×100 校验 通过47 失败0 复用0 耗时93.7s ETA 2.0s
+- 18:58:25 【V1.1 验收 040】running quick T/O1 [####################] 48/48 100.0% cifar100-test 10000×512×100 用例完成 通过48 失败0 复用0 耗时93.8s ETA 0s
+- 18:58:25 【V1.1 验收 041】completed quick T/O1 [####################] 48/48 100.0% cifar100-test 10000×512×100 结束 通过48 失败0 复用0 耗时93.8s ETA 0s {'max_abs': 0.0}
+- 18:59:38 【交接】git status -sb、git grep 核查 6+5 份旧记录及写入入口；首次查询引号错误，修正后成功，耗时未测。
+- 18:59:49 【交接】git ls-remote origin refs/heads/a/tensor-v1 确认 374247d；检查隔离脚本和输出路径，耗时未测。
+- 18:59:57 【交接】核对原始记录及脱敏范围、脚本复制依赖。耗时未测。
+- 19:01:18 【逐条迁移】Python 逐行解析时间、按文件头恢复日期、稳定排序、回读逐条比对，核对 HEAD 原文后移除 11 份旧日志；数量 {'convert': 33, 'inventory': 40, 'publication': 4, 'publish500': 2, 'subset500': 6, 'verify': 16, 'protocol-inputs': 72, 'publish': 16, 'quick-correct': 11, 'quick-timing': 7, 'runner': 7, 'v11-analysis': 6, 'v11-graph': 13, 'v11-pipeline': 20, 'v11-scope': 5, 'V1.1 验收': 41}，共 299 条有时刻记录。耗时 0.062s。
+- 19:01:18 【交接】19:01:04 首次迁移生成器引号语法失败，未写入；修正后执行。改写三处数据集入口、隔离根路径、S/T 摘要与链接。
+- 19:02:28 【矩阵转换与校验】仓库根目录执行 `make -C datasets/caltech101 test`，入口 scripts/matrix.py。输入 manifests/source_images.csv 和 manifests/matrices.csv、matrices/；结果追加本日志。 累计 0.001 秒。
+- 19:02:30 【矩阵转换与校验】离线校验通过：500 个独立矩阵，共 579305488 字节；路径、摘要、形状、类型、数值范围及灰度通道一致。 累计 2.187 秒。
+- 19:02:30 【复核】make -C datasets/caltech101 test PYTHON=/var/tmp/caltech101-env/bin/python 退出 0，耗时 2.455s
+- 19:02:31 【原图复核】隔离副本 matrices/BACKGROUND_Google/image_0003.npy 末字节翻转一位，`make test` 命中该图 SHA256 错误并返回 2。副本自动释放，正式矩阵未改。 累计 0.341 秒。
+- 19:03:06 【复核】make test-compare gram-0001 超时 20 秒；改用已构建的 release 编译器直接验证单例。
+- 19:03:07 【S/T start】{"command": "testbench/st/runner.py compare --cases gram-0001 --out /tmp/tmpw0viatmv", "action": "compare", "mode": "O1", "repeat": 1, "suite": "quick", "sha256": "83c363717a168a2ffa1e1308c65bf7f6729af0362d6b0ddea4f3c9e7c8a6468b", "cases": ["gram-0001"]}
+- 19:03:08 【S/T complete】{"elapsed_ns": 992453269, "failed": false}
+- 19:03:08 【复核】make -C sysycompiler -o st-build test-compare ARGS=--cases gram-0001 --out /tmp/tmpw0viatmv 退出 0，耗时 1.285s
+- 19:03:08 【复核】make full 退出 0，耗时 0.203s
+- 19:03:08 【交接】验证顺序、文档链接、追加、隔离副本故障、快速集单例与未重建旧操作日志通过。保存 96 行配对结果和 B 指南。重试耗时 1.505s。
+- 19:03:09 【复核】git diff --cached --check 退出 0，耗时 0.005s
+- 19:03:09 【发布】核查暂存白名单、差异空白、敏感路径与远端基线通过。git commit 后仅推送 git push origin HEAD:refs/heads/a/tensor-v1，使用 git ls-remote 对照。

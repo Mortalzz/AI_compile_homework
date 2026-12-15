@@ -9,9 +9,12 @@ if root.parents[1] in raw.parents or raw == root.parents[1]:
 def now():
     return datetime.now(timezone(timedelta(hours=8)))
 start = now()
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from operations import record
+
 def log(msg):
-    with (root/"logs/inventory.md").open("a", encoding="utf8") as out:
-        print(f"\n{now().isoformat(timespec='seconds')}｜{msg}（累计 {(now()-start).total_seconds():.3f} 秒）", file=out)
+    record('清点', f'{msg} 累计 {(now()-start).total_seconds():.3f} 秒。')
     print(msg)
 def dimensions(data):
     stream = io.BytesIO(data)

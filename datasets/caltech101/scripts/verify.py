@@ -9,10 +9,11 @@ base = Path(__file__).resolve().parents[1]
 raw = Path(os.environ['RAW'])
 start = time.monotonic()
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from operations import record
+
 def log(text):
-    stamp = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec='seconds')
-    with (base/'logs/verify.md').open('a', encoding='utf8') as f:
-        print(stamp, text, f'累计 {time.monotonic()-start:.3f} 秒。\n', file=f)
+    record('原图复核', f'{text} 累计 {time.monotonic()-start:.3f} 秒。')
     print(text, flush=True)
 
 def check(ok, name):
@@ -93,8 +94,10 @@ def verify():
 
 def negative():
     with tempfile.TemporaryDirectory() as d:
-        sandbox = Path(d)
-        for folder in ('scripts','manifests','logs'): (sandbox/folder).mkdir()
+        sandbox = Path(d) / 'datasets/caltech101'
+        sandbox.mkdir(parents=True)
+        shutil.copyfile(base.parents[1]/'operations.py', Path(d)/'operations.py')
+        for folder in ('scripts','manifests'): (sandbox/folder).mkdir()
         for name in ('Makefile','scripts/matrix.py','manifests/source_images.csv','manifests/matrices.csv','manifests/selected.txt'):
             shutil.copyfile(base/name,sandbox/name)
         item = read('matrices.csv')[0]
@@ -103,7 +106,7 @@ def negative():
         data = bytearray((base/item['matrix']).read_bytes())
         data[-1] ^= 1
         p.write_bytes(data)
-        result = subprocess.run(['make','test','PYTHON='+sys.executable],cwd=d,capture_output=True,text=True)
+        result = subprocess.run(['make','test','PYTHON='+sys.executable],cwd=sandbox,capture_output=True,text=True)
         check(result.returncode!=0 and 'ValueError: '+item['source'] in result.stderr,'negative')
         log(f'隔离副本 {item["matrix"]} 末字节翻转一位，`make test` 命中该图 SHA256 错误并返回 {result.returncode}。副本自动释放，正式矩阵未改。')
 

@@ -21,12 +21,12 @@ fn parse_arguments() -> HashMap<String, String> {
         let arg = args[i].as_str();
         if arg == "-tensor" {
             args_map.insert("tensor".into(), String::new());
-        } else if arg == "-tensor-ir" {
+        } else if arg == "-tensor-ir" || arg == "-tensor-analysis" {
             let Some(file) = args.get(i + 1) else {
-                eprintln!("-tensor-ir requires an output file");
+                eprintln!("{arg} requires an output file");
                 std::process::exit(2);
             };
-            args_map.insert("tensor-ir".into(), file.clone());
+            args_map.insert(arg[1..].to_string(), file.clone());
             i += 1;
         } else if arg == "-ast" {
             args_map.insert(String::from("ast"), args[i + 1].to_string());
@@ -50,6 +50,7 @@ fn parse_arguments() -> HashMap<String, String> {
             println!("[Compiler of Syntax干饭人] Options:");
             println!("    -tensor : Lower a tensor program to scalar IR and ARM");
             println!("    -tensor-ir <file> : Parse a tensor program and emit its graph");
+            println!("    -tensor-analysis <file> : Emit tensor dependencies and static costs");
             println!("[Compiler of Syntax干饭人]    -ast <file>  : Output the AST to a file");
             println!("[Compiler of Syntax干饭人]    -ir <file>   : Output the IR to a file");
             println!(
@@ -283,14 +284,23 @@ fn main() -> Result<()> {
     let output_file = args.get("o"); // 输出文件名
 
     let mut src = std::fs::read_to_string(source.unwrap())?; // 读取源文件内容
-    let mut ir = if args.contains_key("tensor") || args.contains_key("tensor-ir") {
-        let graph = frontend::tensor::parse(&src)
+    let mut ir = if args.contains_key("tensor") || args.contains_key("tensor-ir")
+        || args.contains_key("tensor-analysis")
+    {
+        let mut graph = frontend::tensor::parse(&src)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
+        let analysis = frontend::tensor::pass::run(&mut graph, &[])
+            .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
+        if let Some(path) = args.get("tensor-analysis") {
+            std::fs::write(path, analysis.to_string())?;
+        }
         if let Some(path) = args.get("tensor-ir") {
             std::fs::write(path, graph.to_string())?;
-            if !emit_s && emit_ir.is_none() && emit_asm.is_none() {
-                return Ok(());
-            }
+        }
+        if (args.contains_key("tensor-ir") || args.contains_key("tensor-analysis"))
+            && !emit_s && emit_ir.is_none() && emit_asm.is_none()
+        {
+            return Ok(());
         }
         frontend::tensor_lower::lower(&graph)
     } else {

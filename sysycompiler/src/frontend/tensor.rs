@@ -5,6 +5,11 @@ use lalrpop_util::lalrpop_mod;
 
 lalrpop_mod!(grammar, "/frontend/grammar.rs");
 
+mod verify;
+mod rewrite;
+pub mod analysis;
+pub mod pass;
+
 struct Decl {
     pos: usize,
     name: String,
@@ -25,7 +30,7 @@ pub enum DType { F32 }
 
 pub type ValueId = usize;
 
-#[derive(Debug)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Value {
     pub op: Op,
     pub dtype: DType,
@@ -34,7 +39,7 @@ pub struct Value {
     pub users: Vec<ValueId>,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Graph {
     // A value ID is its index in this topologically ordered vector.
     pub values: Vec<Value>,
@@ -42,6 +47,9 @@ pub struct Graph {
 }
 
 fn check_size(shape: &[usize]) -> Result<(), String> {
+    if !(1..=2).contains(&shape.len()) {
+        return Err(format!("expected rank 1 or 2, got {shape:?}"));
+    }
     // The scalar path indexes buffers with signed 32-bit offsets.
     let mut bytes = 4usize;
     for &dim in shape {
@@ -71,21 +79,7 @@ impl Graph {
         };
         let ids = args.into_iter().map(|arg| self.build(arg, names))
             .collect::<Result<Vec<_>, _>>()?;
-        let a = self.values[ids[0]].shape.as_slice();
-        let shape = if op == Op::Relu {
-            a.to_vec()
-        } else {
-            let b = self.values[ids[1]].shape.as_slice();
-            match (op, a, b) {
-                (Op::MatMul, [m,k], [l,n]) if k == l => vec![*m, *n],
-                (Op::BiasAdd, [_,n], [len]) if n == len => a.to_vec(),
-                _ => {
-                    let expected = if op == Op::MatMul { "[M,K] @ [K,N]" } else { "[M,N] + [N]" };
-                    return Err(format!("byte {pos}: {op:?} expected {expected}, got {a:?} and {b:?}"));
-                }
-            }
-        };
-        check_size(&shape).map_err(|e| format!("byte {pos}: {op:?}: {e}"))?;
+        let shape = self.infer_shape(op, &ids).map_err(|e| format!("byte {pos}: {e}"))?;
         Ok(self.push(op, shape, ids))
     }
 }
@@ -118,6 +112,7 @@ pub fn parse(src: &str) -> Result<Graph, String> {
         names.insert(name, id);
         graph.output = id;
     }
+    graph.verify()?;
     Ok(graph)
 }
 

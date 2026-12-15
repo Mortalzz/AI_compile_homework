@@ -1,7 +1,0 @@
-2026-12-15T18:24:02+08:00 复核 make test-s O1 48/48 单轮 results.csv 与 inputs.csv 逐项核对。内核 39.903186s，QEMU含启动IO 40.800651s，整组 71.06s，较600s下限少528.94s；整组另含构建、输入准备和验证。
-2026-12-15T18:24:02+08:00 复核 make test-t O1 48/48 单轮 results.csv 与 inputs.csv 逐项核对。内核 39.361977s，QEMU含启动IO 40.252086s，整组 50.98s，较600s下限少549.02s；整组另含构建、输入准备和验证。
-2026-12-15T18:24:02+08:00 配置、输入及输出摘要48对一致；冻结48例与历史505例预算基础不同，不能推断稳定加速。复核耗时 0.008s
-2026-12-15T18:24:02+08:00 python3 -B testbench/st/runner.py compare --suite full --dry-run 耗时 0.139s rc=0 full compare O1 1504 cases 1 repeat 71095420920 MAC per variant/mode/repeat
-2026-12-15T18:24:03+08:00 python3 -B testbench/st/runner.py compare --suite full --dry-run --repeat 2 耗时 0.135s rc=0 full compare O1 1504 cases 2 repeat 71095420920 MAC per variant/mode/repeat
-2026-12-15T18:24:03+08:00 python3 -B testbench/st/runner.py compare --suite full --dry-run --repeat 0 耗时 0.136s rc=2 runner.py: error: argument --repeat: invalid choice: 0 (choose from 1, 2)
-2026-12-15T18:24:03+08:00 python3 -B testbench/st/runner.py compare --suite full --dry-run --repeat 3 耗时 0.142s rc=2 runner.py: error: argument --repeat: invalid choice: 3 (choose from 1, 2)

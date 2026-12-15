@@ -19,6 +19,9 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import inputs
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from operations import record
+
 ST = Path("testbench/st")
 CC = "aarch64-linux-gnu-gcc"
 COMPILER = Path("target/release/compiler")
@@ -31,6 +34,9 @@ def now():
 
 
 def log(out, event, **fields):
+    if event in ('start', 'complete', 'test.test_asm', 'retry') or fields.get('passed') is False:
+        record('S/T ' + event, json.dumps(fields, ensure_ascii=False))
+    # Per-command machine evidence remains alongside the case checkpoints.
     with (out / "events.jsonl").open("a") as f:
         print(json.dumps(dict(time=now(), event=event, **fields), ensure_ascii=False), file=f)
 

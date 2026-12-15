@@ -1,6 +1,6 @@
 # Caltech-101 二维 RGB 矩阵交接
 
-当前使用 500 份矩阵（579,305,488 字节），覆盖 102 类和 500 种不同形状。450 份列数为 4 的倍数，50 份用于尾列；按形状筛选，未经性能排名。原始 9,145 份的统计仅供历史追溯。见[筛选日志](logs/subset500.md)和[固定名单](manifests/selected.txt)。公开分支 `a/tensor-v1` 提供清单、脚本和记录；因 Git LFS 账户余量未确认，克隆后需先生成矩阵。详见[发布记录](logs/publication.md)。
+当前使用 500 份矩阵（579,305,488 字节），覆盖 102 类和 500 种不同形状。450 份列数为 4 的倍数，50 份用于尾列；按形状筛选，未经性能排名。原始 9,145 份的统计仅供历史追溯。见[筛选日志](logs/subset500.md)和[固定名单](manifests/selected.txt)。公开分支 `a/tensor-v1` 已直接收录这 500 份 NPY，普通 Git 即可取回。克隆该分支并安装依赖后直接执行 `make -C datasets/caltech101 test`。仅缺失或损坏时需要 prepare。见[发布日志](logs/publish500.md)。
 
 ## 从仓库根目录开始
 
@@ -10,8 +10,6 @@
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r datasets/caltech101/requirements.txt
-unset RAW
-make -C datasets/caltech101 prepare
 make -C datasets/caltech101 test
 ```
 

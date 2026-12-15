@@ -1,0 +1,8 @@
+/matrices/
+*.partial
+__pycache__/
+*.jpg
+*.jpeg
+*.zip
+*.tar.gz
+*.part

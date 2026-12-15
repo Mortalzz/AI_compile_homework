@@ -1,0 +1,117 @@
+2026-12-15T18:08:09+08:00 初始化 python3 - 失败 引号转义错误，耗时未测；改用参数编码重试
+2026-12-15T18:08:16+08:00 目录 pwd ~/projects/AI_compile_homework
+ 0.0018 s
+2026-12-15T18:08:16+08:00 分支 git status -sb | head ## a/tensor-v1...origin/a/tensor-v1
+?? protocol-inputs.log
+ 0.0705 s
+2026-12-15T18:08:16+08:00 版本 git show -s --format=%H a1cbdb1 a1cbdb1fb15f5f15775cacf943bca2597edff37d
+ 0.0295 s
+2026-12-15T18:08:16+08:00 布局 ls -a .
+..
+.git
+.gitattributes
+.gitignore
+.local
+.vscode
+LEARNING.md
+LICENSE
+README.md
+RESOURCES.md
+datasets
+official_docs
+pictures
+protocol-inputs.log
+sysycompiler
+培训资料
+ 0.0019 s
+2026-12-15T18:08:16+08:00 资料 git ls-files | grep -Ei 'cifar|caltech|bolt' | grep -Ev 'npy|jpg|png|txt' | head -40 datasets/caltech101/.gitignore
+datasets/caltech101/Makefile
+datasets/caltech101/README.md
+datasets/caltech101/docs/report.md
+datasets/caltech101/docs/source.md
+datasets/caltech101/logs/convert.md
+datasets/caltech101/logs/inventory.md
+datasets/caltech 0.0027 s
+2026-12-15T18:08:16+08:00 数据 git show --stat a1cbdb1 | tail -10  .../caltech101/matrices/water_lilly/image_0029.npy   | Bin 0 -> 637328 bytes
+ .../caltech101/matrices/wheelchair/image_0057.npy    | Bin 0 -> 1033328 bytes
+ datasets/caltech101/matrices/wild_cat/image_0007.npy | Bin 0 -> 640928 bytes
+ datasets/calte 2.3823 s
+2026-12-15T18:08:19+08:00 环境 python3 -m pip show numpy | head  0.0197 s
+2026-12-15T18:08:25+08:00 pip缺失，直接查环境 python3 -c "import numpy;print(numpy.__version__)" 1.26.4
+ 0.239 s
+2026-12-15T18:08:26+08:00 查找数据 find ~/projects -iname "*cifar*" -o -name bolt -o -name amm_main.py -o -name pyvenv.cfg | head -50  0.0761 s
+2026-12-15T18:08:26+08:00 矩阵清单 head -2 datasets/caltech101/manifests/matrices.csv source,category,mode,width,height,rows,cols,dtype,order,channels,transform,input_sha256,matrix,status,output_sha256
+101_ObjectCategories/BACKGROUND_Google/image_0003.jpg,BACKGROUND_Google,RGB,144,144,144,432,<f4,C,RGB,native;gray-repeat;no-scale;no-c 0.002 s
+2026-12-15T18:08:26+08:00 说明 head -50 datasets/caltech101/README.md # Caltech-101 二维 RGB 矩阵交接
+
+当前使用 500 份矩阵（579,305,488 字节），覆盖 102 类和 500 种不同形状。450 份列数为 4 的倍数，50 份用于尾列；按形状筛选，未经性能排名。原始 9,145 份的统计仅供历史追溯。见[筛选日志](logs/subset500.md)和[固定名单](manifests/selected.txt)。公开分支 `a/tensor-v1` 已直接收录这 500 份 NPY，普通 Git 即可取回。克隆该分支并安装依赖后 0.0035 s
+2026-12-15T18:08:26+08:00 忽略目录 ls .local state
+ 0.0032 s
+2026-12-15T18:08:26+08:00 基线 git rev-parse HEAD a1cbdb1fb15f5f15775cacf943bca2597edff37d
+ 0.0019 s
+2026-12-15T18:08:26+08:00 空间 df -h . Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdd       1007G  6.8G  949G   1% /
+ 0.0027 s
+2026-12-15T18:08:33+08:00 Windows资料 find  -iname '*cifar*' -o -name bolt -o -name amm_main.py | head -60 /4.测试基线/t9-source/bolt
+/4.测试基线/t9-source/cifar100_labels_test.npy
+ 0.6906 s
+2026-12-15T18:08:33+08:00 WSL资料 find ~ -iname '*cifar*' -o -name bolt -o -name amm_main.py | head -30  0.3145 s
+2026-12-15T18:08:34+08:00 矩阵清单摘要 sha256sum datasets/caltech101/manifests/matrices.csv 9b5f900b0d0b9e46d48af6632ad0da93ca39b2a206d0cfca4e696731cb756bcd  datasets/caltech101/manifests/matrices.csv
+ 0.007 s
+2026-12-15T18:08:41+08:00 资料目录 ls /4.测试基线/t9-source/.. exit=0, lines=5 0.0129 s
+2026-12-15T18:08:41+08:00 官方代码 find /4.测试基线/t9-source/bolt -name '*.py' | head -25 exit=0, lines=0 0.0097 s
+2026-12-15T18:08:41+08:00 来源 ls /4.测试基线/t9-source exit=0, lines=54 0.0081 s
+2026-12-15T18:08:41+08:00 检查日志 head -6 protocol-inputs.log exit=0, lines=6 0.0026 s
+2026-12-15T18:08:49+08:00 官方实现 grep -inE 'filter|sobel|gauss|conv|cifar|patch' /4.测试基线/t9-source/md.py | head -85 exit=0, lines=68 0.0132 s
+2026-12-15T18:08:49+08:00 论文对照 grep -inE 'sobel|gauss|caltech' /4.测试基线/t9-source/paper.txt | head -22 exit=0, lines=5 0.0118 s
+2026-12-15T18:08:49+08:00 资料检查 head -18 /4.测试基线/t9-source/audit.md exit=0, lines=11 0.008 s
+2026-12-15T18:08:57+08:00 核对展开 sed -n '319,380p;404,430p;485,526p;610,633p' /4.测试基线/t9-source/md.py exit=0, lines=155 0.0181 s
+2026-12-15T18:08:57+08:00 论文 sed -n '796,813p' /4.测试基线/t9-source/paper.txt exit=0, lines=18 0.0346 s
+2026-12-15T18:08:57+08:00 哈希 head -4 /4.测试基线/t9-source/sha256.txt exit=0, lines=4 0.035 s
+2026-12-15T18:08:57+08:00 窗口 python3 -m zipfile -l /4.测试基线/t9-source/bolt.zip | grep window.py exit=1, lines=0 0.4411 s
+2026-12-15T18:09:04+08:00 检查压缩包失败 file /4.测试基线/t9-source/bolt.zip exit=0, lines=1 0.1329 s
+2026-12-15T18:09:04+08:00 查窗口代码 find  -iname window.py exit=0, lines=0 0.5176 s
+2026-12-15T18:09:05+08:00 查询模块 head -25 /4.测试基线/t9-source/md.py exit=0, lines=25 0.0036 s
+2026-12-15T18:09:05+08:00 核实版本 sha256sum /4.测试基线/t9-source/md*.py exit=0, lines=2 0.0283 s
+2026-12-15T18:09:05+08:00 查看来源 head -4 /4.测试基线/t9-source/sources.tsv exit=0, lines=4 0.0138 s
+2026-12-15T18:09:13+08:00 核实边界 curl --max-time 10 -fsSL https://raw.githubusercontent.com/dblalock/bolt/e7726a4c165cc45ac117e9eabd8761013a26640e/experiments/python/window.py | grep -A60 'def extract_conv2d_windows' exit=0, lines=61 0.6942 s
+2026-12-15T18:09:14+08:00 压缩包诊断 python3 -m zipfile -l /4.测试基线/t9-source/bolt.zip 2>&1 | tail -4 exit=0, lines=4 0.1514 s
+2026-12-15T18:09:14+08:00 日志检查 wc -l protocol-inputs.log exit=0, lines=1 0.0045 s
+2026-12-15T18:09:37+08:00 全量核验 python3 - SHA256, H,3W, <f4,C, uint8, gray, sets (500, 102, 579305488) 2.3505 s
+2026-12-15T18:09:39+08:00 容量 python3 - MKN d=0 (61608053028, 14342400, 330410298, (1280, 5376, 1280)) 0.0018 s
+2026-12-15T18:09:39+08:00 容量 python3 - MKN d=2 (2575092492, 62188234, 1382947042, (2144420, 27, 2)) 0.0016 s
+2026-12-15T18:09:39+08:00 容量 python3 - MKN d=4 (3533075400, 162522123, 3580220572, (2138448, 75, 1)) 0.0007 s
+2026-12-15T18:09:39+08:00 核实资产 python3 - sha256 + np.load cifar100_labels_test.npy ('cifar100_labels_test.npy', (10000, 1), dtype('int64')) 0.0156 s
+2026-12-15T18:09:39+08:00 核实资产 python3 - sha256 + np.load cifar100_labels_train.npy ('cifar100_labels_train.npy', (50000, 1), dtype('int64')) 0.0189 s
+2026-12-15T18:09:39+08:00 核实资产 python3 - sha256 + np.load cifar100_softmax_W.npy ('cifar100_softmax_W.npy', (512, 100), dtype('float32')) 0.016 s
+2026-12-15T18:09:39+08:00 核实资产 python3 - sha256 + np.load cifar100_softmax_b.npy ('cifar100_softmax_b.npy', (100,), dtype('float32')) 0.0164 s
+2026-12-15T18:09:39+08:00 核实资产 python3 - sha256 + np.load cifar100_softmax_inputs_test.npy ('cifar100_softmax_inputs_test.npy', (10000, 512), dtype('float32')) 0.2879 s
+2026-12-15T18:09:40+08:00 核实资产 python3 - sha256 + np.load cifar100_softmax_inputs_train.npy ('cifar100_softmax_inputs_train.npy', (50000, 512), dtype('float32')) 1.2522 s
+2026-12-15T18:09:41+08:00 核实资产 python3 - sha256 + np.load cifar100_softmax_outputs_test.npy ('cifar100_softmax_outputs_test.npy', (10000, 100), dtype('float32')) 0.0623 s
+2026-12-15T18:09:41+08:00 核实资产 python3 - sha256 + np.load cifar100_softmax_outputs_train.npy ('cifar100_softmax_outputs_train.npy', (50000, 100), dtype('float32')) 0.2414 s
+2026-12-15T18:09:41+08:00 核实资产 python3 - sha256 + np.load cifar10_labels_test.npy ('cifar10_labels_test.npy', (10000, 1), dtype('int64')) 0.0102 s
+2026-12-15T18:09:41+08:00 核实资产 python3 - sha256 + np.load cifar10_labels_train.npy ('cifar10_labels_train.npy', (50000, 1), dtype('uint8')) 0.0117 s
+2026-12-15T18:09:41+08:00 核实资产 python3 - sha256 + np.load cifar10_softmax_W.npy ('cifar10_softmax_W.npy', (512, 10), dtype('float32')) 0.0074 s
+2026-12-15T18:09:41+08:00 核实资产 python3 - sha256 + np.load cifar10_softmax_b.npy ('cifar10_softmax_b.npy', (10,), dtype('float32')) 0.0141 s
+2026-12-15T18:09:41+08:00 核实资产 python3 - sha256 + np.load cifar10_softmax_inputs_test.npy ('cifar10_softmax_inputs_test.npy', (10000, 512), dtype('float32')) 0.2619 s
+2026-12-15T18:09:41+08:00 核实资产 python3 - sha256 + np.load cifar10_softmax_inputs_train.npy ('cifar10_softmax_inputs_train.npy', (50000, 512), dtype('float32')) 1.2018 s
+2026-12-15T18:09:43+08:00 核实资产 python3 - sha256 + np.load cifar10_softmax_outputs_test.npy ('cifar10_softmax_outputs_test.npy', (10000, 10), dtype('float32')) 0.0184 s
+2026-12-15T18:09:43+08:00 核实资产 python3 - sha256 + np.load cifar10_softmax_outputs_train.npy ('cifar10_softmax_outputs_train.npy', (50000, 10), dtype('float32')) 0.0368 s
+2026-12-15T18:09:43+08:00 偏置复核 python3 - max abs X@W-(Y-b) 10 test 1.5258789e-05 0.1216 s
+2026-12-15T18:09:43+08:00 偏置复核 python3 - max abs X@W-(Y-b) 10 train 1.6212463e-05 0.545 s
+2026-12-15T18:09:43+08:00 偏置复核 python3 - max abs X@W-(Y-b) 100 test 2.4795532e-05 0.3875 s
+2026-12-15T18:09:44+08:00 偏置复核 python3 - max abs X@W-(Y-b) 100 train 2.861023e-05 1.8457 s
+2026-12-15T18:10:32+08:00 建立目录 mkdir -p sysycompiler/testbench/st None 0.0008 s
+2026-12-15T18:10:32+08:00 冻结协议 python3 - 写入 PROTOCOL.md 1963 0.0002 s
+2026-12-15T18:10:32+08:00 固定摘要 python3 - 写入 cifar.sha256 1514 0.0052 s
+2026-12-15T18:10:32+08:00 日志迁移 mv protocol-inputs.log sysycompiler/testbench/st 准备迁移，zip 不完整改用固定提交 raw 成功，pip 缺失改用系统 numpy 1.26.4 成功 0.0 s
+2026-12-15T18:10:32+08:00 核实落盘 python3 - 协议及摘要行数 (True, 16) 0.0001 s
+2026-12-15T18:11:32+08:00 确认工作区 ls ['protocol-inputs.log', 'PROTOCOL.md', 'cifar.sha256'] 0.0001 s
+2026-12-15T18:11:32+08:00 确认约定 读取 PROTOCOL.md # S/T 输入与结果协议 v1
+
+Ubuntu-24.04, a/tensor-v1, a1cbdb1fb15f5f15775cacf943bca2597edff37d。datasets/caltech101/manifests/matrices.csv 文件 SHA256 9b5f900b0d0b9e46d48af6632ad0da93ca39b2a206d0cfca4e696731cb756bcd，按原顺序从 0001 到 050 0.0001 s
+2026-12-15T18:11:32+08:00 输入清单 读取 cifar.sha256 a7951b0610e7ac95370ff67a550b0ea7e5be7512bf888dd710b3041c6006db8a  cifar100_labels_test.npy
+31c9dcbe1d155240c098bb39ebf7f07d84f8139982ed45a6e60aa4f58218acd0  cif 0.0001 s
+2026-12-15T18:12:07+08:00 编写输入模块 python3 - 独占创建 inputs.py 5613 0.0002 s
+2026-12-15T18:12:07+08:00 窗口首尾、转置和错误输入 python3 -B - 首图三算子及长度、NaN、超差 {"passed": true, "max_abs": 0.0, "row": 0, "col": 0, "max_rel": 0.0} 0.1419 s
+2026-12-15T18:12:07+08:00 全量生成输入及参考摘要 OPENBLAS_NUM_THREADS=1 python3 -B inputs.py ["op,K aligned,N aligned: Counter({('sobel', False, False): 500, ('gauss5x5', False, False): 500, ('gram', True, False): 231, ('gram', True, True): 219, ('gram', False, True): 45, ('gram', False, False): 5, ('cifar', Tru 99.2644 s

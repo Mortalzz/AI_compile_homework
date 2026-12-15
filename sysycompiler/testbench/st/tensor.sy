@@ -1,0 +1,3 @@
+tensor X[$M][$K];
+tensor B[$K][$N];
+tensor C[$M][$N] = X @ B;

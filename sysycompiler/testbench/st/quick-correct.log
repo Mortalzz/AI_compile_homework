@@ -1,0 +1,13 @@
+北京时间 2026-12-15，Ubuntu-24.04，a/tensor-v1 a1cbdb1。非计时操作耗时按秒估计。
+18:18:57 git status -sb、git log -1 --format=%h、cat Makefile sysycompiler/Makefile 及协议、runner.py；约1秒，默认 quick。
+18:19:03 cat inputs.py io.c scalar.sy tensor.sy regression.py runner.log；约1秒，按 ID 加载，参考为 NumPy FP32。
+18:19:13 python3 -B 读 inputs.csv 分层，make full 仅预览1504项；make -n test-s test-t test-compare test-all benchmark 核对默认入口，约1秒。
+18:19:24 /usr/bin/time -f "%e %M %x" make test-s ARGS="--out target/st/pilot --cases gram-0278,gram-0411,gram-0046,sobel-0257,sobel-0046,gauss5x5-0257,gauss5x5-0046,cifar10-test,cifar100-test"，9/9，34.18秒，含构建；运行器14.5秒。
+18:20:05 grep finish events.jsonl，约1秒；各例端到端秒数依次0.249/0.800/3.719/0.254/0.582/0.299/0.838/1.065/6.666。
+18:20:15 python3 -B csv 分层取样，约1秒。按 op、K%4、N%4 升序分层，各层按 MAC 稳定升序，取 round((层大小-1)*分位) 并保序去重。Gram 10层各取0、50%、95%；Sobel/Gaussian 各取0至80%每10%及95%；末尾附 CIFAR10/100 测试各一。校准已覆盖95%规模与两个测试集；保留这一级而不补极端大图和训练集凑时间。26+10+10+2=48，2818950280 MAC。替代 runner.log 中505例初案。
+quick.txt SHA256 e1f36bc4103854ffb3cd09ac6648275ddfce3d1c0ff953592470ddc5eb576aad；inputs.csv SHA256 6a7448a3ef058f8093171fb05df21cfb49a9219fdc96f3ca3a7c413c58b60f27。
+18:20:25 python3 -B 修改错误定位引号失败，未写入，<1秒；18:20:36 修正后检查 NaN、Inf、长度、超差，4/4正确拒绝，<1秒。fail_row/col 为首个非有限或超差位置，-1 表示无位置，row/col 为最大绝对误差位置。
+18:20:36 /usr/bin/time -f "%e %M %x" make test-s，-O1 单轮 1800秒/例，OPENBLAS_NUM_THREADS=OMP_NUM_THREADS=1，含 cargo 重编译、准备、I/O、QEMU 和校验。18:21:47 通过48/48，复用0，71.06秒，运行器50.6秒。
+18:21:53 /usr/bin/time -f "%e %M %x" make test-t，同上加 -tensor，cargo 增量，无断点复用。18:22:44 通过48/48，50.98秒，运行器49.9秒。勿以构建差异推断内核性能。
+18:22:57 python3 -B 核对 target/st/quick/O1/{S,T} 下 config、progress、逐例 JSON，导出 quick-correct.csv，0.029秒；96个输入形状和摘要正确，NumPy 最大绝对误差0，48对输出哈希相同。编译器及源组合指纹 26f9b1a504d663dc33184be68515f496f8ad22f0e5d33f5477258726d0fe0315。复现请用全新输出目录：make test-s ARGS="--out target/st/freshS"，T 同理另指定 freshT。
+18:23:20 python3 -B 日志脱敏及固化，成功 0.0009 秒

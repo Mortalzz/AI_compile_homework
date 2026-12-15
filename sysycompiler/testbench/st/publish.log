@@ -1,0 +1,16 @@
+2026-12-15T18:25:15+0800 git branch --show-current rc=0 0.002 s
+2026-12-15T18:25:15+0800 git rev-parse HEAD rc=0 0.001 s
+2026-12-15T18:25:15+0800 git diff --cached --name-only rc=0 0.002 s
+2026-12-15T18:25:15+0800 python3 -B 规范化 protocol-inputs.log 用户及主机路径；18:24:34 git status -sb -uall、git ls-remote --heads origin main a/tensor-v1 核实基线 a1cbdb1/main f894439，约1秒 0.006 s
+2026-12-15T18:25:15+0800 python3 -B csv 比对 cases()、inputs.csv 1504行与 quick.txt 48项及 quick-correct.csv 96行，输入一致、O1单轮、全部零误差、输出48对一致 0.089 s
+2026-12-15T18:25:33+0800 make -s test-s ARGS=--dry-run rc=0 17.657 s
+2026-12-15T18:25:55+0800 make -s test-t ARGS=--dry-run rc=0 21.953 s
+2026-12-15T18:26:33+0800 git branch --show-current rc=0 0.002 s
+2026-12-15T18:26:33+0800 git rev-parse HEAD rc=0 0.005 s
+2026-12-15T18:26:33+0800 git diff --cached --name-only rc=0 0.004 s
+2026-12-15T18:26:33+0800 python3 -B 18:25:57 脚本引号错误及超时，18:26:12 Python 引号失败<1秒，改正后通过stdin；规范化 protocol-inputs.log 用户及主机路径；18:24:34 git status -sb -uall、git ls-remote --heads origin main a/tensor-v1 核实基线 a1cbdb1/main f894439，约1秒 0.012 s
+2026-12-15T18:26:33+0800 python3 -B csv 比对 cases()、inputs.csv 1504行与 quick.txt 48项及 quick-correct.csv 96行，输入一致、O1单轮、全部零误差、输出48对一致 0.09 s
+2026-12-15T18:26:51+0800 make -s -o st-build test-s ARGS=--dry-run rc=0 17.753 s
+2026-12-15T18:27:09+0800 make -s -o st-build test-t ARGS=--dry-run rc=0 17.517 s
+2026-12-15T18:27:26+0800 make -s -o st-build test-compare ARGS=--dry-run rc=0 17.724 s
+2026-12-15T18:28:03+0800 18:27:29 上轮调用超时55秒，复查分支后 make -s -C sysycompiler -o st-build 各动作 ARGS=--dry-run 验证48，full预览1504；发布耗时记录在本地 target/st/publish-git.log

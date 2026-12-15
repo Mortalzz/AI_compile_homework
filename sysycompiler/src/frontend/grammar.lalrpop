@@ -1,0 +1,29 @@
+grammar;
+
+use super::{Decl, Expr, Op};
+
+match {
+    r"\s+" => { },
+    r"//[^\n]*" => { },
+    r"/\*([^*]|\*+[^*/])*\*+/" => { },
+} else { _ }
+
+pub Program: Vec<Decl> = Decl+;
+Decl: Decl = <pos:@L> "tensor" <name:Id> <dims:Dim+> <init:("=" <Sum>)?> ";"
+    => Decl { pos, name, dims, init };
+Dim: String = "[" <d:r"[0-9]+"> "]" => d.to_owned();
+Id: String = <s:r"[a-zA-Z_][a-zA-Z_0-9]*"> => s.to_owned();
+
+Sum: Expr = {
+    <a:Sum> <p:@L> "+" <b:Product> => Expr::Apply(p, Op::BiasAdd, vec![a,b]),
+    Product,
+};
+Product: Expr = {
+    <a:Product> <p:@L> "@" <b:Atom> => Expr::Apply(p, Op::MatMul, vec![a,b]),
+    Atom,
+};
+Atom: Expr = {
+    <p:@L> <id:Id> => Expr::Name(p, id),
+    <p:@L> "relu" "(" <x:Sum> ")" => Expr::Apply(p, Op::Relu, vec![x]),
+    "(" <Sum> ")",
+};

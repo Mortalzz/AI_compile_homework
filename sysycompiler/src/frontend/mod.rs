@@ -3,6 +3,7 @@ pub mod ir2string;
 pub mod irgen;
 pub mod lalrpop;
 pub mod symboltable;
+pub mod tensor;
 pub mod typecheck;
 
 pub fn irgen(ast: &mut lalrpop::ast::CompUnit, ptr_width: u8) -> ir::context::Context {

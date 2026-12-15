@@ -19,7 +19,14 @@ fn parse_arguments() -> HashMap<String, String> {
     let mut i = 0;
     while i < args.len() {
         let arg = args[i].as_str();
-        if arg == "-ast" {
+        if arg == "-tensor-ir" {
+            let Some(file) = args.get(i + 1) else {
+                eprintln!("-tensor-ir requires an output file");
+                std::process::exit(2);
+            };
+            args_map.insert("tensor-ir".into(), file.clone());
+            i += 1;
+        } else if arg == "-ast" {
             args_map.insert(String::from("ast"), args[i + 1].to_string());
             i += 1;
         } else if arg == "-ir" {
@@ -39,6 +46,7 @@ fn parse_arguments() -> HashMap<String, String> {
             println!("[Compiler of Syntax干饭人] Usage:");
             println!("[Compiler of Syntax干饭人]    compiler [options] source_file");
             println!("[Compiler of Syntax干饭人] Options:");
+            println!("    -tensor-ir <file> : Parse a tensor program and emit its graph");
             println!("[Compiler of Syntax干饭人]    -ast <file>  : Output the AST to a file");
             println!("[Compiler of Syntax干饭人]    -ir <file>   : Output the IR to a file");
             println!(
@@ -66,7 +74,8 @@ fn check_args(args: &HashMap<String, String>) {
     let source = args.get("source");
     let output_file = args.get("o");
     if source.is_none() {
-        panic!("Error: Source file `{}` not specified", source.unwrap());
+        eprintln!("Error: source file not specified");
+        std::process::exit(2);
     }
     if output_file.is_none() && emit_s {
         panic!("Error: Output file not specified");
@@ -271,6 +280,11 @@ fn main() -> Result<()> {
     let output_file = args.get("o"); // 输出文件名
 
     let mut src = std::fs::read_to_string(source.unwrap())?; // 读取源文件内容
+    if let Some(path) = args.get("tensor-ir") {
+        let graph = frontend::tensor::parse(&src)
+            .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
+        return std::fs::write(path, graph.to_string());
+    }
     src = frontend::lalrpop::macro_replace::replace_macros(src.as_str()); // 展开宏定义
     insert_my_lib(&mut src); // 加入自定义库
 

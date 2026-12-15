@@ -58,8 +58,8 @@ cd .. && make test-regression
 | Loop IR 标量 SSA 降级 | `frontend/loop_lower.rs` | 支持 `ScheduleKind::Default`（`T0 / F`）与 `ScheduleKind::Tiled1x4`（`L / FL`，三维分块 + `1×4` 连续 `j` 微核 + 标量尾部 + 跨 `K` 块后置原地 Epilogue） |
 | 命令行独立开关 | `main.rs` | 100% 兼容原有 `-tensor`（`T` 组），新增 `-tensor-opt`、`-tensor-tile`、`-tensor-fuse-report`、`-loop-ir` |
 | 原 T 基线（未改动） | `frontend/tensor_lower.rs` | 原样保留作为 `T` 对照与紧急回退路径 |
-| 验证与基准框架 | `testbench/stage_b/io_bench.c`<br>`testbench/stage_b/verify.py`<br>`testbench/stage_b/bench.py` | 通用多输入 C 计时驱动（Pass 0 校验并预热 QEMU TCG，支持进程内批量重复 `inner_reps` 与重复确定性校验）、260 项端到端验证脚本、3 预热 + 10 正式交错计时脚本 |
-| V2.0 冻结证据 | `testbench/stage_b/v2_results/` | 已冻结的 `summary.csv`、`raw_samples.csv`、`caltech_spotcheck.csv` 与 `ir_samples/`（`(3,5,7)` FC、`shared_3x3`、`mlp_b16` 的 `T0/F/L/FL` 全套 IR/分析/诊断转储） |
+| 验证与基准框架 | `testbench/stage_b/io_bench.c`<br>`testbench/stage_b/verify.py`<br>`testbench/stage_b/bench.py`<br>`testbench/stage_b/full_caltech.py` | 通用多输入 C 计时驱动（Pass 0 校验并预热 QEMU TCG，支持进程内批量重复 `inner_reps` 与重复确定性校验）、260 项端到端验证脚本、3 预热 + 10 正式交错计时脚本，以及支持 8 线程预编译与逐例断点续跑的全量 1,500 例 Caltech-101 对比脚本 |
+| V2.0 冻结证据 | `testbench/stage_b/v2_results/` | 已冻结的 `summary.csv`、`raw_samples.csv`、`caltech_spotcheck.csv`、全量 1,500 例 Caltech-101 证据（`full_caltech_aggregate.json`、`full_caltech_summary.csv`、`full_caltech_results.csv`）与 `ir_samples/` |
 
 ### 2.2 命令行独立开关与标量回退命令
 
@@ -142,7 +142,7 @@ pub struct VecHint {
 | Rust 单元测试 | `cargo test --bin compiler` | **25 / 25 通过** | 覆盖原 14 项 + 8 项融合（共享、重复槽、死分支、MLP）+ 3 项 Loop IR |
 | B 阶段全矩阵端到端验证 | `python3 -B testbench/stage_b/verify.py` | **260 / 260 通过** | 覆盖 `S/T/T0/F/L/FL` × `默认/-O1`，含 `(1,1,1)/(3,5,7)/(33,37,35)`、方阵、FC、两层 MLP、跨 K 块 `[-2,+3]`（默认 `Tk=64` 与强制 `1,4,1`）、共享中间值、重复槽位 `P@P`、死分支、4 项非法输入拒绝；**`worst max_abs = 0.000e+00`** |
 | A 阶段原语义集 | `python3 -B testbench/semantics/run.py` | **24 / 24 通过** | 最大绝对误差 `0.0`，含 2 项非法形状与 2 项分支敏感性检测 |
-| Caltech-101 真实数据抽检 | `v2_results/caltech_spotcheck.csv` | **9 / 9 通过** | `gram-0001`、`sobel-0001`、`gauss5x5-0001` × `T/T0/L`，均通过 NumPy 误差校验 |
+| Caltech-101 全量真实数据集 | `python3 -B testbench/stage_b/full_caltech.py --out target/st/v2-full-caltech --mode O1 --jobs 8` | **1,500 / 1,500 通过**（3,000 次 QEMU 运行） | 500 Gram + 500 Sobel + 500 Gaussian（67.72G MAC/组），`T` 与 `L` 全部 `worst max_abs = 0.0` 且配对逐元素一致；证据见 `v2_results/full_caltech_{aggregate.json,summary.csv,results.csv}` |
 | 原 SysY 功能回归 | `make test-regression` | **360 / 360 通过** | `functional` 默认/`-O1` 各 140/140；`hidden_functional` 默认/`-O1` 各 40/40 |
 
 ### 4.2 正式性能对照汇总（`-O1`，QEMU 10.2 用户态，3 预热 + 10 正式交错，中位数与 IQR）
@@ -169,15 +169,18 @@ pub struct VecHint {
 | `mlp-b16` `128→64→10` | `12,928 B → 4,096 B` (-68.3%) | 0.739 | 0.743 | 0.751 | 0.743 | 0.609 | **0.623** (±0.006) | **1.19×** | **1.21×** | 0.98× |
 | `mlp-b64` `128→64→10` | `51,712 B → 16,384 B` (-68.3%) | 2.963 | 2.948 | 2.994 | 2.972 | 2.277 | **2.376** (±0.033) | **1.24×** | **1.26×** | 0.96× |
 
-#### （3）Caltech-101 真实数据抽检（含变慢形状如实记录）
+#### （3）Caltech-101 全量 1,500 例真实数据配对对比（`T` vs `L`，`-O1`，QEMU 10.2）
 
-| 用例 | 形状 `(M×K×N)` | `T` (ms) | `T0` (ms) | `L` (ms) | `L / T` | 原因说明 |
-|---|---|---:|---:|---:|---:|---|
-| `gram-0001` | `144×432×144` | 76.76 | 83.40 | **64.99** | **1.18×** | `N=144 ≥ 4`，完整命中 `1×4` 主循环与三维分块 |
-| `sobel-0001` | `20164×27×2` | 10.84 | 11.65 | 12.16 | 0.89× | `N=2 < 4`，完全回退标量尾部且承担 `i0` 分块外层开销 |
-| `gauss5x5-0001` | `19600×75×1` | 14.58 | 15.79 | 15.00 | 0.97× | `N=1 < 4`，完全回退标量尾部且存在 `i0/k0` 额外检查 |
+复用 A 阶段 `testbench/st/io.c`、`inputs.py`、`inputs.csv` SHA256 与 NumPy 误差判据，单线程交替顺序运行全部 1,500 例（3,000 次 QEMU，总端到端耗时 16 分 54 秒：阶段 1 8 线程预编译 2,676 个二进制耗时 59.0 s，阶段 2 顺序运行耗时 950.4 s；4 例 CIFAR 因无本地 `CIFAR_DIR` 未计入）。全部 1,500 例通过，**`T` 与 `L` 最大绝对误差均为 `0.0`**。完整数据见 `testbench/stage_b/v2_results/full_caltech_{aggregate.json,summary.csv,results.csv}`：
 
-> 说明：以上耗时均为 QEMU 10.2 用户态模拟结果，仅说明模拟环境下的表现，不等同于 ARM 真机加速比。
+| 类别 | 用例数 | 总 MAC | `T` 累计内核 (s) | `L` 累计内核 (s) | `T` 吞吐 (MMAC/s) | `L` 吞吐 (MMAC/s) | 累计加速比 (`T/L`) | 单例中位数 `[Q1, Q3]` | 最小 / 最大 | 说明 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **`gram`** (`N ≥ 100`) | 500 | 61.61G | 368.297 | **297.966** | 167.28 | **206.76** | **1.236×** (-70.33s) | **1.215×** `[1.161×, 1.256×]` | 0.939× / 1.541× | 占总 MAC 91.0%，完整命中 `1×4` 主循环与三维分块 |
+| **`sobel`** (`N = 2`) | 500 | 2.58G | 33.854 | 35.814 | 76.07 | 71.90 | 0.945× (+1.96s) | 0.943× `[0.932×, 0.957×]` | 0.720× / 1.334× | `N < 4`，全量回退标量尾部且承担 `i0` 分块控制 |
+| **`gauss5x5`** (`N = 1`) | 500 | 3.53G | 47.607 | 49.450 | 74.21 | 71.45 | 0.963× (+1.84s) | 0.964× `[0.949×, 0.978×]` | 0.440× / 1.178× | `N < 4`，全量回退标量尾部且承担 `i0/k0` 分块控制 |
+| **全量总计 (`ALL`)** | **1,500** | **67.72G** | **449.757** | **383.230** | **150.56** | **176.70** | **1.174× (-66.53s)** | 0.970× `[0.944×, 1.161×]` | 0.440× / 1.541× | QEMU wall 合计 `474.164 s → 407.557 s` (-66.61s) |
+
+> 说明：以上耗时均为 QEMU 10.2 用户态模拟结果，仅说明模拟环境下的表现，不等同于 ARM 真机加速比；全量 `sobel`/`gauss5x5`（`N < 4`）的轻微回退已如实保留，直接为 C 阶段以 `N >= 4` 作为 NEON 门控（以及可选对 `N < 4` 跳过外层分块）提供定量依据。
 
 ---
 

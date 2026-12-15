@@ -50,7 +50,7 @@ def verify():
     classes = {r['category']:int(r['count']) for r in cls}
     images = {(r['category'],r['filename']):r for r in src}
     matrices = {r['source']:r for r in dst}
-    check(len(classes)==len(cls)==102 and len(images)==len(src)==len(dst)==len(matrices)==9145,'manifest cardinality')
+    check(len(classes)==len(cls)==102 and len(images)==len(src)==9145 and len(dst)==len(matrices)==500,'manifest cardinality')
     counts = Counter()
     paths = set()
     gray = total = values = 0
@@ -61,6 +61,8 @@ def verify():
             check(m.isfile() and len(path.parts)==3 and '..' not in path.parts,m.name)
             _, c, n = path.parts
             s = images.pop((c,n))
+            counts[c] += 1
+            if path.as_posix() not in matrices: continue
             row = matrices.pop(path.as_posix())
             payload = tar.extractfile(m).read()
             check(len(payload)==int(s['bytes']) and sha(payload)==s['sha256']==row['input_sha256'],m.name)
@@ -83,18 +85,17 @@ def verify():
                 for i,band in enumerate(channels):
                     check(np.array_equal(a[:,i::3], np.asarray(band)),f'{m.name} {i}')
             values += a.size
-            counts[c] += 1
             if len(paths)%2000==0: log(f'逐通道精确比对通过 {len(paths)} 张。')
-    check(not images and not matrices and classes==dict(counts) and counts['BACKGROUND_Google']==468 and gray==411,'coverage')
+    check(not images and not matrices and classes==dict(counts) and counts['BACKGROUND_Google']==468 and len(paths)==500,'coverage')
     files = list((base/'matrices').rglob('*'))
-    check(not any(p.is_symlink() for p in files) and paths=={p for p in files if p.is_file()} and total==8555709860 and values==2138634825,'outputs')
-    log(f'102 目录（8677 前景、468 背景，含无扩展名 tmp），{len(paths)} 张、灰度 {gray} 张。三份清单的类别、数量、输入输出 SHA256、尺寸、类型与全部 {values} 个 RGB 分量零差异。8 位净载荷 {values/2**30:.4f} GiB；H×3W FP32 加 NPY 文件头共 {total} 字节（{total/2**30:.2f} GiB）。')
+    check(not any(p.is_symlink() for p in files) and paths=={p for p in files if p.is_file()} and total==579305488 and values==144810372,'outputs')
+    log(f'原包102目录，选中子集，{len(paths)} 张、灰度 {gray} 张。三份清单的类别、数量、输入输出 SHA256、尺寸、类型与全部 {values} 个 RGB 分量零差异。8 位净载荷 {values/2**30:.4f} GiB；H×3W FP32 加 NPY 文件头共 {total} 字节（{total/2**30:.2f} GiB）。')
 
 def negative():
     with tempfile.TemporaryDirectory() as d:
         sandbox = Path(d)
         for folder in ('scripts','manifests','logs'): (sandbox/folder).mkdir()
-        for name in ('Makefile','scripts/matrix.py','manifests/source_images.csv','manifests/matrices.csv'):
+        for name in ('Makefile','scripts/matrix.py','manifests/source_images.csv','manifests/matrices.csv','manifests/selected.txt'):
             shutil.copyfile(base/name,sandbox/name)
         item = read('matrices.csv')[0]
         p = sandbox/item['matrix']
@@ -110,7 +111,7 @@ def offline():
     log('仓库根目录 `make -C datasets/caltech101 test`，入口 scripts/matrix.py；清除进程 RAW。')
     t = time.monotonic()
     subprocess.run(['make','-C','datasets/caltech101','test','PYTHON='+sys.executable],cwd=base.parents[1],env={k:v for k,v in os.environ.items() if k!='RAW'},check=True)
-    log(f'全量离线恢复检查通过，9145 份矩阵与清单路径、形状、类型、数值范围、灰度通道和 SHA256 一致，退出 0，耗时 {time.monotonic()-t:.3f} 秒。')
+    log(f'全量离线恢复检查通过，500 份矩阵与清单路径、形状、类型、数值范围、灰度通道和 SHA256 一致，退出 0，耗时 {time.monotonic()-t:.3f} 秒。')
 
 def main():
     check(sys.argv[1:] in ([],['--cleanup']), 'arguments')

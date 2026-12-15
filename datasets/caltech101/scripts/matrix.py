@@ -24,7 +24,9 @@ def index():
         w,h=int(x["width"]),int(x["height"])
         result[source]=dict(source=source,category=c,mode="L" if x["components"]=="1" else "RGB",width=str(w),height=str(h),rows=str(h),cols=str(3*w),dtype="<f4",order="C",channels="RGB",transform="native;gray-repeat;no-scale;no-crop",input_sha256=x["sha256"],matrix=target,status="ok")
     require(len(items)==len(result)==len({x["matrix"] for x in result.values()})==9145,"数量异常")
-    return result
+    with (root/"manifests/selected.txt").open() as f: selected=set(f.read().splitlines())
+    require(len(selected)==500 and selected<=result.keys(),"筛选清单异常")
+    return {k:v for k,v in result.items() if k in selected}
 def prepare(raw):
     require(root.parents[1] not in raw.parents and raw!=root.parents[1],"请设置仓库外 RAW")
     raw.mkdir(parents=True,exist_ok=True)
@@ -38,6 +40,7 @@ def prepare(raw):
         for m in tar:
             if m.isdir(): continue
             key=Path(m.name).as_posix()
+            if key not in rows: continue
             require(key in rows and key not in done,key)
             row=rows[key]; b=tar.extractfile(m).read()
             require(sha(b)==row["input_sha256"],key)

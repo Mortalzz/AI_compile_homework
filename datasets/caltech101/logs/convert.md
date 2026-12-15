@@ -46,3 +46,6 @@
 2026-12-15T16:39:37+08:00 仓库根目录执行 `make -C datasets/caltech101 test`，入口 scripts/matrix.py。输入 manifests/source_images.csv 和 manifests/matrices.csv、matrices/；结果追加本日志。 累计 0.000 秒。
 
 2026-12-15T16:39:58+08:00 离线校验通过：9145 个独立矩阵，共 8555709860 字节；路径、摘要、形状、类型、数值范围及灰度通道一致。 累计 20.803 秒。
+2026-12-15T16:52:00+08:00 仓库根目录执行 `make -C datasets/caltech101 test`，入口 scripts/matrix.py。输入 manifests/source_images.csv 和 manifests/matrices.csv、matrices/；结果追加本日志。 累计 0.000 秒。
+
+2026-12-15T16:52:01+08:00 离线校验通过：500 个独立矩阵，共 579305488 字节；路径、摘要、形状、类型、数值范围及灰度通道一致。 累计 1.116 秒。

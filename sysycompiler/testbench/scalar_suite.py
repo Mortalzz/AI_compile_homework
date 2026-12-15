@@ -100,11 +100,11 @@ def program(op, shape):
     return "\n".join(code) + "\n"
 
 
-def execute(text, data, opt, work):
+def execute(text, data, opt, work, tensor_mode=False):
     src, asm, exe = [work / f for f in ("s.sy", "s.s", "s")]
     src.write_text(text)
     flags = [] if opt == "default" else [opt]
-    for cmd in ([ROOT / "target/release/compiler", src, "-S", "-o", asm, *flags],
+    for cmd in ([ROOT / "target/release/compiler", *(["-tensor"] if tensor_mode else []), src, "-S", "-o", asm, *flags],
                 ["aarch64-linux-gnu-gcc", "-O0", "-static", asm, ROOT / "testcase/sylib.c", "-o", exe],
                 ["qemu-aarch64", exe]):
         result = subprocess.run(cmd, input=data if cmd[0] == "qemu-aarch64" else "",

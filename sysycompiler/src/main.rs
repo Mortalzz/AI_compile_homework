@@ -19,7 +19,9 @@ fn parse_arguments() -> HashMap<String, String> {
     let mut i = 0;
     while i < args.len() {
         let arg = args[i].as_str();
-        if arg == "-tensor-ir" {
+        if arg == "-tensor" {
+            args_map.insert("tensor".into(), String::new());
+        } else if arg == "-tensor-ir" {
             let Some(file) = args.get(i + 1) else {
                 eprintln!("-tensor-ir requires an output file");
                 std::process::exit(2);
@@ -46,6 +48,7 @@ fn parse_arguments() -> HashMap<String, String> {
             println!("[Compiler of Syntax干饭人] Usage:");
             println!("[Compiler of Syntax干饭人]    compiler [options] source_file");
             println!("[Compiler of Syntax干饭人] Options:");
+            println!("    -tensor : Lower a tensor program to scalar IR and ARM");
             println!("    -tensor-ir <file> : Parse a tensor program and emit its graph");
             println!("[Compiler of Syntax干饭人]    -ast <file>  : Output the AST to a file");
             println!("[Compiler of Syntax干饭人]    -ir <file>   : Output the IR to a file");
@@ -280,20 +283,25 @@ fn main() -> Result<()> {
     let output_file = args.get("o"); // 输出文件名
 
     let mut src = std::fs::read_to_string(source.unwrap())?; // 读取源文件内容
-    if let Some(path) = args.get("tensor-ir") {
+    let mut ir = if args.contains_key("tensor") || args.contains_key("tensor-ir") {
         let graph = frontend::tensor::parse(&src)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
-        return std::fs::write(path, graph.to_string());
-    }
-    src = frontend::lalrpop::macro_replace::replace_macros(src.as_str()); // 展开宏定义
-    insert_my_lib(&mut src); // 加入自定义库
-
-    let mut ast = sysy::CompUnitParser::new().parse(&src).unwrap();
-    if let Some(ast_file) = emit_ast {
-        std::fs::write(ast_file, format!("{:#?}", ast)).expect("Failed to write AST to file");
-    }
-
-    let mut ir = frontend::irgen(&mut ast, 8); // ARMV8架构
+        if let Some(path) = args.get("tensor-ir") {
+            std::fs::write(path, graph.to_string())?;
+            if !emit_s && emit_ir.is_none() && emit_asm.is_none() {
+                return Ok(());
+            }
+        }
+        frontend::tensor_lower::lower(&graph)
+    } else {
+        src = frontend::lalrpop::macro_replace::replace_macros(src.as_str());
+        insert_my_lib(&mut src);
+        let mut ast = sysy::CompUnitParser::new().parse(&src).unwrap();
+        if let Some(ast_file) = emit_ast {
+            std::fs::write(ast_file, format!("{:#?}", ast))?;
+        }
+        frontend::irgen(&mut ast, 8)
+    };
 
     let mut pass_manager = passes::pass_manager::PassManager::new();
     let mut pctx = passes::pass_context::PassContext::new();

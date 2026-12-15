@@ -787,7 +787,7 @@ impl IrGenContext {
     }
 
     // Generate the system library function definitions.
-    fn gen_sysylib(&mut self) {
+    pub(super) fn gen_sysylib(&mut self) {
         // Since the system library is linked in the linking phase, we just need
         // to generate declarations here.
         self.symboltable.register_sysylib();

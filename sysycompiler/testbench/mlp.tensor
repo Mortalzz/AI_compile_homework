@@ -1,0 +1,7 @@
+tensor X[1][128];
+tensor W1[128][64];
+tensor b1[64];
+tensor W2[64][10];
+tensor b2[10];
+tensor H[1][64] = relu(X @ W1 + b1);
+tensor Y[1][10] = H @ W2 + b2;
